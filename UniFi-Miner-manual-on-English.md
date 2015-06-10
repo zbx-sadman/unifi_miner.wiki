@@ -1,52 +1,54 @@
-## UniFi Miner
+# UniFi Miner
 
-Это небольшой инструмент для получения оперативных данных от контроллера в виде, пригодном для использования в Zabbix.
-C его помощью можно передать в систему мониторинга любые показатели и настройки, доступные через API, предоставленный компанией Ubiquiti. 
+**Warning, Google Translate!**
 
-# Использование
+It is a small tool for real-time data obtaining from the UniFi controller in a form suitable for use with Zabbix.
+With it, any indicators and settings that are available through the API provided by Ubiquiti can be delivered to Zabbix.
+
+## Tool using
 
 `unifi_miner.pl [-o object] [-i id | -m mac] [-k key] [-l location] [-s site] [-u username] [-p password] [-v controller_ver] [-a action] [-d debug_level] [-n null_replacer] [-c sec]`
 
-где:
+where:
 
-`-o` [ _wlan_ ] тип исследуемого объекта: _uap_, _wlan_, иные;
+`-o` [ _wlan_ ] type of object: _uap_, _wlan_, other;
 
-`-i` внутренний ID объекта;
+`-i` the internal object ID;
 
-`-m` MAC-адрес объекта;
+`-m` object MAC-address ;
 
-`-k` ключ метрики, значение которой необходимо получить;
+`-k` кey of metrics, the value of which must be obtained;
 
-`-l` [ _https://127.0.0.1:8443_ ] местонахождение интерфейса контроллера;
+`-l` [ _https://127.0.0.1:8443_ ] Controller Interface location;
 
-`-s` [ _default_ ] имя сайта, существующего в контроллере UniFi;
+`-s` [ _default_ ] site name existing into the UniFi controller;
 
-`-u` [ _stat_ ] имя пользователя для доступа к контроллеру через API;
+`-u` [ _stat_ ] username to access the controller via the API;
 
-`-p` [ _stat_ ] пароль пользователя для доступа к контроллеру;
+`-p` [ _stat_ ] the user's password to access the controller;
 
-`-v` [ _v4_ ] версия контроллера: _v2_, _v3_, _v4_;
+`-v` [ _v4_ ] controller release: _v2_, _v3_, _v4_;
 
-`-a` [ _count_ ] действие, производимое над метриками в том случае, если обрабатывается список объектов (например - 
-все UAP): _count_, _sum_;
+`-a` [ _count_ ] action performed on metrics that if the list of objects being processed (for example - all UAP): _count_, _sum_;
 
-`-d` [ _0_ ] - уровень отладки: _0..3_;
+`-d` [ _0_ ] - debug level: _0..3_;
 
-`-n` заменитель значения JSON:null;
+`-n` JSON:null value replace symbol;
 
-`-c` время устаревания кэшированных данных.
+`-c` time to live of cached data.
 
-# Пояснения и комментарии относительно используемых параметров 
+# Notes and comments on the use of options 
 
-Многие значения параметров заданы в программном коде и могут быть переопределены путем простого редактирования.
+Most parameters are specified in the code, and can be overridden by a simple editing.
 
-UniFi контроллер для взаимодействия со внешней средой использует формат обмена данными JSON. Это следует учитывать для понимания принципов работы UniFi Miner.
+UniFi controller to interact with the external software using data interchange format JSON. This should be considered for understanding the principles of UniFi Miner work.
 
-Тип исследуемого объекта задается строкой и применяется в подавляющем большинстве случаев для отбора объектов JSON по ключу _type_. Таким образом, например, при использовании типа _uap_ групповая операция _count_ будет применена только к объектам, содержащим данные по UniFi Access Points. Исключение составляет тип _wlan_, который обрабатывается специальным образом для формирования LLD-ответа. Так же стоит отметить, что объекты _wlan_ практически всегда существуют на контроллере, что позволяет использовать процедуру получения LLD-ответа для данных объектов в целях отладки.
+Type of the object is a string and is used in most cases for the selection of JSON objects by key _type_. Thus, for example, when using the _uap_ type _count_ group operation will be applied only to objects containing data of UniFi Access Points. An exception is the type _wlan_, which is processed in a special way for the formation of LLD-response. It is also worth noting that the objects _wlan_ almost always exist on the controller that allows you to use the obtaining LLD-response procedure for debugging purposes.
 
-Внутренний ID объекта генерируется непосредственно контроллером и, похоже, никак не соотносится с какими-либо данными подключенного устройства. Узнать ID конкретного устройства можно из соответствующего LLD-ответа, а так же изучая вывод на консоль при высоком уровне отладки (3).
 
-При использовании контроллера _v4_ через API доступен быстрый путь получения данных объектов, имеющих MAC-адрес. В этом случае указания ID объекта не требуется.
+The internal object ID is generated directly by the controller, and did not seem to relate to any data of the connected device. Find out device-specific ID may be in LLD-response, or the console output at a high level debugging (3).
+
+When using the controller _v4_  rapid way to get the data via the API for objects with MAC-address is available. In this case, specify the object ID is not required.
 
 Ключ метрики представляет собой имя ключа JSON-объекта. Увидеть доступные ключи объектов можно при помощи API (_https://<unifi:84443>/api/s/default/stat/device_) или изучив вывод на консоль при высоком уровне отладки (3). 
 Составные ключи представляют из себя конструкцию, состоящую из имени вложенного объекта и ключа. Так, к примеру, составной ключ _stat.tx_dropped_, означает, что запрашивается метрика ключа _tx_dropped_, находящегося во вложенном объекте _stat_.
