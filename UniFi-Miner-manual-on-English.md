@@ -1,6 +1,6 @@
-# UniFi Miner
-
 **Beware, Google Translate here!**
+
+# UniFi Miner
 
 It is a small tool for real-time data obtaining from the UniFi controller in a form suitable for use with Zabbix.
 With it, any indicators and settings that are available through the API provided by Ubiquiti can be delivered to Zabbix.
@@ -68,63 +68,63 @@ The life time and the path to the directory in which to store the cached data, d
 
 # Examples of using UniFi Miner
 
-Получение LLD-ответа для группы объектов по умолчанию 
+Getting LLD-response for a default group of objects 
 
 `./unifi_miner.pl`
 
-Получение LLD-ответа для группы объектов "точка доступа"
+Getting LLD-response for a group of objects "access point"
 
 `./unifi_miner.pl -o uap`
 
-То же самое, но при работе с контроллером v3, находящимся по адресу https://127.0.0.2:8443
+The same, but when working with the controller _v3_, located at https://127.0.0.2:8443
 
 `./unifi_miner.pl -o uap -v v3 -l https://127.0.0.2:8443`
 
-Получение количества UAP, зарегистрированных на контроллере
+Getting the number of UAP, registered on the controller
 
 `./unifi_miner.pl -o uap -k items_num`
 
-Получение количества UAP, находящихся в состоянии _adopted_
+Getting the number of UAP, with a _adopted_ state 
 
 `./unifi_miner.pl -o uap -k adopted -a sum`
 
-Получение количества клиентов, обслуживаемых на данный момент всеми UAP
+Getting the number of clients served at the moment all the UAP
 
 `./unifi_miner.pl -o uap -k num_sta -a sum`
 
-Получение количества клиентов, обслуживаемых на данный момент конкретной UAP
+Getting the number of clients served at the moment a particular UAP
 
 `./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k guest-num_sta`
 
-Получение значения ключа tx_dropped, находящегося в таблице (вложенном объекте) stat конкретной UAP
+Getting key _tx_dropped_ value , located in a table (nested objects) _stat_ of given UAP
 
 `./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k stat.tx_dropped`
 
-Получение версии прошивки (ПО) конкретной UAP 
+Getting the firmware (software) version of specific UAP
 
 `./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k version`
 
-Получение количества гостевых сетей, обслуживаемых конкретной UAP
+Getting the number of guest networks served by a given UAP
 
 `./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k vap_table.is_guest -a sum`
 
-Получение имен ключей и внутренних идентификаторов точек доступа в файл report.txt
+Write debug data, that contain key names and internal identifiers of "access points" objects to the file report.txt
 
 `./unifi_miner.pl -o uap -d 3 > report.txt`
 
-Получение LLD-ответа для группы объектов "точка доступа" напрямую с контроллера (без учета кэша)
+Getting LLD-response for a group of objects "access point" directly to the controller (without cache using)
 
 `./unifi_miner.pl -o uap -c 0`
 
-Получение количества UAP, зарегистрированных на контроллере с проверкой актуальности кэша (60 сек)
+Getting the number of UAP, registered on the controller with checking the relevance of the cache (60 sec)
 
 `./unifi_miner.pl -o uap -k items_num -c 60`
 
-Получение самых актуальных данные о количестве клиентов, подключенных на данный момент к UAP с MAC 00:27:22:d8:33:23
+Getting the actual data about the number of clients currently connected to the UAP with the MAC 00:27:22:d8:33:23
 
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 0`
 
-# Подключение UniFi Miner к Zabbix
+# Connecting UniFi Miner to the Zabbix
 
 Самым простым способом взаимодействия UniFi Miner и Zabbix сервера является использование UserParameter в конфигурационном файле zabbix-агента, установленного на сервере, обслуживающем контроллер UniFi. В этом случае наилучшим вариантом видится применение Linux-версии ПО контроллера.
 
