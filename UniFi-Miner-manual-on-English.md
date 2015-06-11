@@ -1,6 +1,6 @@
 # UniFi Miner
 
-**Warning, Google Translate!**
+**Beware, Google Translate here!**
 
 It is a small tool for real-time data obtaining from the UniFi controller in a form suitable for use with Zabbix.
 With it, any indicators and settings that are available through the API provided by Ubiquiti can be delivered to Zabbix.
@@ -50,13 +50,14 @@ The internal object ID is generated directly by the controller, and did not seem
 
 When using the controller _v4_  rapid way to get the data via the API for objects with MAC-address is available. In this case, specify the object ID is not required.
 
-Ключ метрики представляет собой имя ключа JSON-объекта. Увидеть доступные ключи объектов можно при помощи API (_https://<unifi:84443>/api/s/default/stat/device_) или изучив вывод на консоль при высоком уровне отладки (3). 
-Составные ключи представляют из себя конструкцию, состоящую из имени вложенного объекта и ключа. Так, к примеру, составной ключ _stat.tx_dropped_, означает, что запрашивается метрика ключа _tx_dropped_, находящегося во вложенном объекте _stat_.
-Так же, существует ключ _items_num_, не поддерживаемый контроллером, а обрабатываемый специальным образом. Он предназначен для быстрого подсчета количества отобранных объектов, например - количества зарегистрированных UAP.
+The metric's key is the name of the key JSON-object. See API output (_https://<unifi:84443>/api/s/default/stat/ device_) or explore the console output at a high level debugging (3) to learn available key names.
 
-Несмотря на то, что при помощи опции `-l` можно указать местонахождение интерфейса контроллера иным, нежели localhost, на мой взгляд продуктивней использовать UniFi Miner на том же хосте, где установлен сам UniFi контроллер. Выигрыш от этого будет наблюдаться на системах, обслуживающих большое количество оборудования (так, как JSON-ответ контроллера будет достаточно большим) или опрашиваемых через публичные или иные высоконагруженные сети.
+Composite keys represent a structure consisting of the name of the embedded object and key. So, for example, a composite key _stat.tx_dropped_, means that the requested key metric _tx_dropped_, located in a nested object _stat_. Also, there is a key _items_num_, which not supported by the controller, and be treated in a special way. It is used to quickly count the number of selected objects, for example - the number of registered UAP.
 
-Некоторые значения ключей предпочтительней обрабатывать на стороне UniFi Miner. В этом случае Zabbix может быстро получить ответы на вопросы: 'сколько точек доступа в пределах сайта находятся в состоянии isolated'. Так, как ключи _adopted_/_isolated_/_is_guest_/etc имеют булеву природу, то количество объектов, находящихся в некотором состоянии, может быть получено простым суммированием значений ключей, отражающих это состояние.
+Despite the fact that using the option `-l` can specify the location of the controller interface other than localhost, in my opinion more productive use UniFi Miner on the same host where UniFi controller placed. 
+The benefits of this will occur on systems that serve a large number of equipment units (JSON-response of the controller may be very large) or connected through public or other highly loaded network channels.
+
+Some key values preferably treated on the side of UniFi Miner. In this case, Zabbix can quickly get answers to the questions: 'how many access points within the site in a isolated state'. So, the keys _adopted _ / _ isolated _ / _ is_guest_ / etc are Boolean, the number of objects in a given state, can be obtained by simply summing the values of the keys which represent this state.
 
 В качестве имени пользователя для доступа к контроллеру через API можно использовать аккаунт администратора, создаваемого при первичной настройке контроллера, но необходимо учитывать, что его пароль служит паролем для доступа по протоколу ssh к физическим устройствам UniFi. В связи с этим разумным выглядит использование для доступа чераз API учетных данных дополнительно созданного на контроллере пользователя.
 
