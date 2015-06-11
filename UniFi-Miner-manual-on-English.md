@@ -49,7 +49,7 @@ The internal object ID is generated directly by the controller, and did not seem
 
 When using the controller _v4_  rapid way to get the data via the API for objects with MAC-address is available. In this case, specify the object ID is not required.
 
-The metric's key is the name of the key JSON-object. See API output (_https://<unifi:84443>/api/s/default/stat/ device_) or explore the console output at a high level debugging (3) to learn available key names.
+The metric's key is the name of the key JSON-object. See API output (_https://<unifi:8443>/api/s/default/stat/ device_) or explore the console output at a high level debugging (3) to learn available key names.
 
 Composite keys represent a structure consisting of the name of the embedded object and key. So, for example, a composite key _stat.tx_dropped_, means that the requested key metric _tx_dropped_, located in a nested object _stat_. Also, there is a key _items_num_, which not supported by the controller, and be treated in a special way. It is used to quickly count the number of selected objects, for example - the number of registered UAP.
 
