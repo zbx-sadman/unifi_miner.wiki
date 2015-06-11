@@ -37,7 +37,7 @@ where:
 
 `-c` time to live of cached data.
 
-# Notes and comments on the use of options 
+## Notes and comments on the use of options 
 
 Most parameters are specified in the code, and can be overridden by a simple editing.
 
@@ -66,7 +66,7 @@ To speed up the processing of the data which must be received from the controlle
 
 The life time and the path to the directory in which to store the cached data, defined in the code, and can be corrected. The best place to store the cache, in my opinion, is a RAM-disk (/run/shm for Linux). In this case, a process of UniFi Miner, started beyond the lifetime of the cache, update it by the newly received data very fast. The minimum data aging time in the cache must be correlated with minimal data updating time, which can be set in the controller's web interface. The parameter's value of 0 disables all procedures related to caching, and data They will be requested directly from the controller.
 
-# Examples of using UniFi Miner
+## Examples of using UniFi Miner
 
 Getting LLD-response for a default group of objects 
 
@@ -124,7 +124,7 @@ Getting the actual data about the number of clients currently connected to the U
 
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 0`
 
-# Connecting UniFi Miner to the Zabbix
+## Connecting UniFi Miner to the Zabbix
 
 The easiest way to interact UniFi Miner and Zabbix server is to use _UserParameter_ into configuration file of zabbix-agent, which installed on a server, that serving UniFi controller. In this case, the best option seems the use of Linux version of the controller.
 
