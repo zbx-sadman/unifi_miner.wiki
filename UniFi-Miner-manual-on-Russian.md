@@ -125,13 +125,17 @@ UniFi контроллер для взаимодействия со внешне
 Самым простым способом взаимодействия UniFi Miner и Zabbix сервера является использование UserParameter в конфигурационном файле zabbix-агента, установленного на сервере, обслуживающем контроллер UniFi. В этом случае наилучшим вариантом видится применение Linux-версии ПО контроллера.
 
 Например, можно поместить в zabbix_agentd.conf строки:
-`UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -o  -u  -p `
-`UserParameter=unifi.uap.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o uap -i  -k `
-`UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o  -k  -a `
+`UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl  -o $1  -u $2 -p $3`
+
+`UserParameter=unifi.uap.state[*],/usr/local/bin/zabbix/unifi_miner.pl  -o uap -i $1 -k $2`
+
+`UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o $1  -k $2 -a $3`
 
 Затем, создать на Zabbix-сервере элементы данных со следующими ключами:
 _unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - для правила LLD, получающего в ответ перечень UAP's.
+
 _unifi.uap.state[{#ID}, num_sta]_ - для прототипа элемента данных LLD, получающего текущее количество клиентов на заданной UAP 
+
 _unifi.site.state[uap, isolated, count]_ - для элемента данных, в котором хранится количество UAP, находящихся в состоянии _isolated_
 
 Как можно видеть выше, данные учетной записи пользователя, имеющего доступ к API контроллера UniFi, такие как имя пользователя и пароль, можно задать через макросы {$USERNAME} и {$PASSWORD}, которые должны быть заведены в Zabbix-сервере на уровне узла. Если вы не желаете использовать в запросе, передающимся по сети в виде простого текста, эти секретные сведения, необходимо соответствующим образом изменить как _UserParameter_, так и ключ элемента данных Zabbix - убрать все упоминания об опциях `-u` и `-p` или указать их значения прямо в zabbix_agentd.conf.
