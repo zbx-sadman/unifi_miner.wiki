@@ -56,7 +56,7 @@ Composite keys represent a structure consisting of the name of the embedded obje
 Despite the fact that using the option `-l` can specify the location of the controller interface other than localhost, in my opinion more productive use UniFi Miner on the same host where UniFi controller placed. 
 The benefits of this will occur on systems that serve a large number of equipment units (JSON-response of the controller may be very large) or connected through public or other highly loaded network channels.
 
-Some key values preferably treated on the side of UniFi Miner. In this case, Zabbix can quickly get answers to the questions: 'how many access points within the site in a isolated state'. So, the keys _adopted _ / _ isolated _ / _ is_guest_ / etc are Boolean, the number of objects in a given state, can be obtained by simply summing the values of the keys which represent this state.
+Some key values preferably treated on the side of UniFi Miner. In this case, Zabbix can quickly get answers to the questions: 'how many access points within the site in a isolated state'. So, the keys _adopted_/_isolated_/_is_guest_/etc are Boolean, the number of objects in a given state, can be obtained by simply summing the values of the keys which represent this state.
 
 The user's credentials on behalf of which are accessed via an API to the UniFi controller, can be the _admin_ user credentials, that created during the initial setup, but must take into account that these data are used to access via _ssh_ protocol to the physical UniFi devices. Thereby, it seems reasonable to use for API access credentials further created on the handheld user.
 
