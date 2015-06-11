@@ -130,8 +130,11 @@ The easiest way to interact UniFi Miner and Zabbix server is to use _UserParamet
 
 For example, you can be placed that lines into zabbix_agentd.conf:
 `UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl  -o $1  -u $2 -p $3`
+
 `UserParameter=unifi.uap.state[*],/usr/local/bin/zabbix/unifi_miner.pl  -o uap -i $1 -k $2`
+
 `UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o $1  -k $2 -a $3 `
+
 
 Then, create on the Zabbix-server items with the following keys:
 _unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - for the LLD rule, getting a list of UAP's.
