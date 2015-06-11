@@ -126,16 +126,18 @@ Getting the actual data about the number of clients currently connected to the U
 
 # Connecting UniFi Miner to the Zabbix
 
-Самым простым способом взаимодействия UniFi Miner и Zabbix сервера является использование UserParameter в конфигурационном файле zabbix-агента, установленного на сервере, обслуживающем контроллер UniFi. В этом случае наилучшим вариантом видится применение Linux-версии ПО контроллера.
+The easiest way to interact UniFi Miner and Zabbix server is to use _UserParameter_ into configuration file of zabbix-agent, which installed on a server, that serving UniFi controller. In this case, the best option seems the use of Linux version of the controller.
 
-Например, можно поместить в zabbix_agentd.conf строки:
+For example, you can be placed that lines into zabbix_agentd.conf:
 `UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -o  -u  -p `
 `UserParameter=unifi.uap.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o uap -i  -k `
 `UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o  -k  -a `
 
-Затем, создать на Zabbix-сервере элементы данных со следующими ключами:
-_unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - для правила LLD, получающего в ответ перечень UAP's.
-_unifi.uap.state[{#ID}, num_sta]_ - для прототипа элемента данных LLD, получающего текущее количество клиентов на заданной UAP 
-_unifi.site.state[uap, isolated, count]_ - для количества UAP, находящихся в состоянии _isolated_
+Then, create on the Zabbix-server items with the following keys:
+_unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - for the LLD rule, getting a list of UAP's.
+_unifi.uap.state[{#ID}, num_sta]_ - for the LLD item prototype, that take the current number of customers, connected to given UAP.
+_unifi.site.state[uap, isolated, count]_ - for the item, that take number of _isolated_ UAP's
 
-Как можно видеть выше, данные учетной записи пользователя, имеющего доступ к API контроллера UniFi, такие как имя пользователя и пароль, можно задать через макросы {$USERNAME} и {$PASSWORD}, которые должны быть заведены в Zabbix-сервере на уровне узла. Если вы не желаете передавать в запросе, передающимся по сети в виде простого текста, эти секретные сведения, необходимо соответствующим образом изменить как _UserParameter_, так и ключ элемента данных Zabbix - убрать все упоминания об опциях `-u` и `-p` или указать их значения прямо в zabbix_agentd.conf.
+As can be seen above, the user account that used to access to UniFi controller via API, such as username and password, can be specified as macros {$USERNAME} and {$PASSWORD}, which should be defined in Zabbix-server at the host level.
+
+If you do not want to use in the request, that sent across the network in plain text, the sensitive information, you must be appropriately changed _UserParameter_ and key of Zabbix's item - remove all mention of the options `-u` and` -p` or specify their values directly in zabbix_agentd.conf.
