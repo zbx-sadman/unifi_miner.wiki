@@ -137,8 +137,11 @@ For example, you can be placed that lines into zabbix_agentd.conf:
 
 
 Then, create on the Zabbix-server items with the following keys:
+
 _unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - for the LLD rule, getting a list of UAP's.
+
 _unifi.uap.state[{#ID}, num_sta]_ - for the LLD item prototype, that take the current number of customers, connected to given UAP.
+
 _unifi.site.state[uap, isolated, count]_ - for the item, that take number of _isolated_ UAP's
 
 As can be seen above, the user account that used to access to UniFi controller via API, such as username and password, can be specified as macros {$USERNAME} and {$PASSWORD}, which should be defined in Zabbix-server at the host level.
