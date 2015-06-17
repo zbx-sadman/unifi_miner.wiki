@@ -55,12 +55,12 @@ When using the controller _v4_  rapid way to get the data via the API for object
 
 The metric's key is the name of the key JSON-object. See API output (_https://<unifi:8443>/api/s/default/stat/device_) or explore the console output at a high level debugging (3) to learn available key names.
 
-Composite keys represent a structure consisting of the name of the embedded object and key. So, for example, a composite key _stat.tx_dropped_, means that the requested key metric _tx_dropped_, located in a nested object _stat_. 
+Composite keys represent a structure consisting of the name of the embedded object and key. So, for example, a composite key _stat.tx_dropped_, means that the requested key metric _tx_dropped_, located in a nested object _stat_.
+
 A composite key may include the filter expression. This is necessary for addressing the element of JSON array, which have no mnemonic names. For example, the key-filter can be used to obtain values from a table _port_table_, which contains the operational data of physical switch ports of UniFi Switch device (USW) .
 Key-filter should be enclosed in square brackets and contain one or more pairs of "json-key=value". In the case of several pairs are combined using the sign _&_, which means applying a logic operation _AND_ within the key-filter. Thus, the values in the key-filter can contain whitespaces, then I recommend to quote a composite key containing the filter when UniFi Miner will called.
 
 Also, there is a key _items_num_, which not supported by the controller, and be treated in a special way. It is used to quickly count the number of selected objects, for example - the number of registered UAP.
-
 
 Despite the fact that using the option `-l` can specify the location of the controller interface other than localhost, in my opinion more productive use UniFi Miner on the same host where UniFi controller placed. 
 The benefits of this will occur on systems that serve a large number of equipment units (JSON-response of the controller may be very large) or connected through public or other highly loaded network channels.
@@ -133,6 +133,19 @@ Getting the actual data about the number of clients currently connected to the U
 
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 0`
 
+Getting the number of guest networks that served specific wireless AP
+./unifi_miner.pl -o uap -i 5523fd299932508ffaf3b400 -k "vap_table.[is_guest=1].name" -a count 
+
+Getting the ESSID of guest wireless network, which used WEP encryption, served specific point with MAC 00:27:22:d8:33:23. ESSID of first found in JSON wireless lan is returned.
+
+`./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k "vap_table.[is_guest=1&is_wep=1].essid" -a get`
+
+Getting value of _port_poe_ key, referring to the port #13 of the switch with the specified ID
+./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[port_idx=13].port_poe" -a get
+
+Getting value of _port_poe_ key, referring to the switch port, having alias "Port 1"
+./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].port_poe" -a get
+
 ## Connecting UniFi Miner to the Zabbix
 
 The easiest way to interact UniFi Miner and Zabbix server is to use _UserParameter_ into configuration file of zabbix-agent, which installed on a server, that serving UniFi controller. In this case, the best option seems the use of Linux version of the controller.
@@ -144,6 +157,9 @@ For example, you can be placed that lines into zabbix_agentd.conf:
 
 `UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o $1  -k $2 -a $3 `
 
+`UserParameter=unifi.uap.vapt.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o uap -i $1 -k "vap_table.[$2=$3].$4" -a $5`
+
+`UserParameter=unifi.usw.port.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o usw -i $1 -k "port_table.[port_idx=$2].$3" -a $4`
 
 Then, create on the Zabbix-server items with the following keys:
 
@@ -152,6 +168,10 @@ _unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - for the LLD rule, getting a l
 _unifi.uap.state[{#ID}, num_sta]_ - for the LLD item prototype, that take the current number of customers, connected to given UAP.
 
 _unifi.site.state[uap, isolated, sum]_ - for the item, that take number of _isolated_ UAP's
+
+_unifi.uap.vapt.state[{#ID},is_guest,1,name,count]_ - for the LLD item prototype, that get the number of guest wireless networks on the specified UAP
+
+_unifi.usw.port.state[{$USW_01},{#PORTIDX},port_poe,get]_ - for the LLD item prototype, receiving a value of _port_poe_ key, relating to a specific port on a given USW.
 
 As can be seen above, the user account that used to access to UniFi controller via API, such as username and password, can be specified as macros {$USERNAME} and {$PASSWORD}, which should be defined in Zabbix-server at the host level.
 
