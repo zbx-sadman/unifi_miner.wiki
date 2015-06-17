@@ -2,6 +2,10 @@
 
 Это небольшой инструмент для получения оперативных данных от контроллера в виде, пригодном для использования в Zabbix.
 C его помощью можно передать в систему мониторинга любые показатели и настройки, доступные через API, предоставленный компанией Ubiquiti. 
+Практическим итогом взаимодействия UniFi Miner и Zabbix являются графики, подобные представленным ниже.
+![Zabbix: connected clients](http://community.ubnt.com/t5/image/serverpage/image-id/53219iB1CA79D24EFB2BEB/image-size/original)
+![Zabbix: wireless traffic](http://community.ubnt.com/t5/image/serverpage/image-id/53220i560F367ED5A3F002/image-size/original)
+![Zabbix: UAPs number](http://community.ubnt.com/t5/image/serverpage/image-id/53221i96063A4C5769E904/image-size/original)
 
 ## Использование
 
