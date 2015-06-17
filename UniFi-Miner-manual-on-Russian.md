@@ -128,17 +128,20 @@ UniFi контроллер для взаимодействия со внешне
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 0`
 
 Получение количества гостевых сетей, поддерживаемой конкретной беспроводной точкой 
-./unifi_miner.pl -o uap -i 5523fd299932508ffaf3b400 -k "vap_table.[is_guest=1].name" -a count 
+
+`./unifi_miner.pl -o uap -i 5523fd299932508ffaf3b400 -k "vap_table.[is_guest=1].name" -a count`
 
 Получение значения ESSID гостевой беспроводной сети с шифрованием WEP, поддерживаемой конкретной точкой с MAC 00:27:22:d8:33:23. Возвращается ESSID первой найденной в JSON сети.
 
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k "vap_table.[is_guest=1&is_wep=1].essid" -a get`
 
 Получение значения ключа _port_poe_, относящегося к порту #13 коммутатора с заданным id
-./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[port_idx=13].port_poe" -a get
+
+`./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[port_idx=13].port_poe" -a get`
 
 Получение значения ключа _port_poe_, относящегося к порту коммутатора, имеющему алиас "Port 1"
-./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].port_poe" -a get
+
+`./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].port_poe" -a get`
 
 ## Подключение UniFi Miner к Zabbix
 
