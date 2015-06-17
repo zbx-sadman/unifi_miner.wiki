@@ -4,6 +4,10 @@
 
 It is a small tool for real-time data obtaining from the UniFi controller in a form suitable for use with Zabbix.
 With it, any indicators and settings that are available through the API provided by Ubiquiti can be delivered to Zabbix.
+The practical result of the interaction of UniFi Miner and Zabbix is a graphs like shown below.
+![Zabbix: connected clients](http://community.ubnt.com/t5/image/serverpage/image-id/53219iB1CA79D24EFB2BEB/image-size/original)
+![Zabbix: wireless traffic](http://community.ubnt.com/t5/image/serverpage/image-id/53220i560F367ED5A3F002/image-size/original)
+![Zabbix: UAPs number](http://community.ubnt.com/t5/image/serverpage/image-id/53221i96063A4C5769E904/image-size/original)
 
 ## Tool using
 
@@ -51,7 +55,12 @@ When using the controller _v4_  rapid way to get the data via the API for object
 
 The metric's key is the name of the key JSON-object. See API output (_https://<unifi:8443>/api/s/default/stat/device_) or explore the console output at a high level debugging (3) to learn available key names.
 
-Composite keys represent a structure consisting of the name of the embedded object and key. So, for example, a composite key _stat.tx_dropped_, means that the requested key metric _tx_dropped_, located in a nested object _stat_. Also, there is a key _items_num_, which not supported by the controller, and be treated in a special way. It is used to quickly count the number of selected objects, for example - the number of registered UAP.
+Composite keys represent a structure consisting of the name of the embedded object and key. So, for example, a composite key _stat.tx_dropped_, means that the requested key metric _tx_dropped_, located in a nested object _stat_. 
+A composite key may include the filter expression. This is necessary for addressing the element of JSON array, which have no mnemonic names. For example, the key-filter can be used to obtain values from a table _port_table_, which contains the operational data of physical switch ports of UniFi Switch device (USW) .
+Key-filter should be enclosed in square brackets and contain one or more pairs of "json-key=value". In the case of several pairs are combined using the sign _&_, which means applying a logic operation _AND_ within the key-filter. Thus, the values in the key-filter can contain whitespaces, then I recommend to quote a composite key containing the filter when UniFi Miner will called.
+
+Also, there is a key _items_num_, which not supported by the controller, and be treated in a special way. It is used to quickly count the number of selected objects, for example - the number of registered UAP.
+
 
 Despite the fact that using the option `-l` can specify the location of the controller interface other than localhost, in my opinion more productive use UniFi Miner on the same host where UniFi controller placed. 
 The benefits of this will occur on systems that serve a large number of equipment units (JSON-response of the controller may be very large) or connected through public or other highly loaded network channels.
