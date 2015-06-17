@@ -15,7 +15,7 @@ The practical result of the interaction of UniFi Miner and Zabbix is a graphs li
 
 where:
 
-`-o` [ _wlan_ ] type of object: _uap_, _wlan_, other;
+`-o` [ _wlan_ ] type of object: _wlan_, _uap_, _usw_, _usg_, _uvp_;
 
 `-i` the internal object ID;
 
