@@ -134,7 +134,8 @@ Getting the actual data about the number of clients currently connected to the U
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 0`
 
 Getting the number of guest networks that served specific wireless AP
-./unifi_miner.pl -o uap -i 5523fd299932508ffaf3b400 -k "vap_table.[is_guest=1].name" -a count 
+
+`./unifi_miner.pl -o uap -i 5523fd299932508ffaf3b400 -k "vap_table.[is_guest=1].name" -a count`
 
 Getting the ESSID of guest wireless network, which used WEP encryption, served specific point with MAC 00:27:22:d8:33:23. ESSID of first found in JSON wireless lan is returned.
 
