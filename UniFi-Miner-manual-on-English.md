@@ -141,10 +141,10 @@ Getting the ESSID of guest wireless network, which used WEP encryption, served s
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k "vap_table.[is_guest=1&is_wep=1].essid" -a get`
 
 Getting value of _port_poe_ key, referring to the port #13 of the switch with the specified ID
-./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[port_idx=13].port_poe" -a get
+`./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[port_idx=13].port_poe" -a get`
 
 Getting value of _port_poe_ key, referring to the switch port, having alias "Port 1"
-./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].port_poe" -a get
+`./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].port_poe" -a get`
 
 ## Connecting UniFi Miner to the Zabbix
 
