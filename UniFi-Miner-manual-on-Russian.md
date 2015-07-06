@@ -5,7 +5,6 @@
 * Опции командной строки
 * Использование
    - Примеры запросов 
-* Примеры
 * Интеграция с системой мониторинга.
   - Zabbix
 * Советы
@@ -233,31 +232,43 @@ Miner применяет кэширование JSON, полученных от 
 `./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].jumbo" -a get`
 
 
-## Подключение UniFi Miner к Zabbix
+## Интеграция с системой мониторинга.
+### Zabbix
 
-Самым простым способом взаимодействия UniFi Miner и Zabbix сервера является использование UserParameter в конфигурационном файле zabbix-агента, установленного на сервере, обслуживающем контроллер UniFi. В этом случае наилучшим вариантом видится применение Linux-версии ПО контроллера.
+Zabbix предлагает несколько вариантов взаимодействия с пользовательскими программами:
+- Расширив функциональность Zabbix-агента через [UserParameter](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/userparameters);
+- Используя [внешние проверки](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/external);
+- При помощи ключа [system.run](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/zabbix_agent).
 
-Например, можно поместить в zabbix_agentd.conf строки:
-`UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl  -o $1  -u $2 -p $3`
+Самым простым и безопасным мне видится применение UserParameter для расширения функциональности Zabbix-агента установленного на сервере, обслуживающем контроллер UniFi. В этом случае необходимо сформировать строки, аналогичные нижеприведенным:
 
-`UserParameter=unifi.uap.state[*],/usr/local/bin/zabbix/unifi_miner.pl  -o uap -i $1 -k $2`
+Для выполнения UniFi Miner в режиме формирования LLD-JSON 
+(1) `UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -a discovery -o $1 -s $2`
 
-`UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o $1  -k $2 -a $3`
+Для выполнения запросов с использованием ID объекта
+(2) `UserParameter=unifi.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -i $3 -k $4 -a $5`
 
-`UserParameter=unifi.uap.vapt.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o uap -i $1 -k "vap_table.[$2=$3].$4" -a $5`
+Для выполнения запросов с использованием MAC объекта
+(3) `UserParameter=unifi.state.mac[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -m $3 -k $4 -a $5`
 
-`UserParameter=unifi.usw.port.state[*],/usr/local/bin/zabbix/unifi_miner.pl -o usw -i $1 -k "port_table.[port_idx=$2].$3" -a $4`
+Для получения информации о метриках определенного сайта. Обратите внимание на то, что в данную группу включается не только объект типа _site_, но и иные.
+(4) `UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -k $3 -a $4`
 
+Эти строки можно как включить напрямую в конфигурационный файл Zabbix агента, так и вынести в отдельный файл, подключив его при помощи директивы _Inclide=_.
 
-Затем, создать на Zabbix-сервере элементы данных со следующими ключами:
-_unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - для правила LLD, получающего в ответ перечень UAP's.
+Затем, для обращения к созданным UserParameter, можно использовать элементы данных Zabbix со следующими ключами:
 
-_unifi.uap.state[{#ID}, num_sta]_ - для прототипа элемента данных LLD, получающего текущее количество клиентов на заданной UAP 
+_unifi.discovery[uap]_ - для правила LLD, получающего в ответ перечень точек доступа UniFi (UAP).
 
-_unifi.site.state[uap, isolated, sum]_ - для элемента данных, в котором хранится количество UAP, находящихся в состоянии _isolated_
+_unifi.discovery[uap,TokioOffice]_ - то же самое, но для сайта TokioOffice.
 
-_unifi.uap.vapt.state[{#ID},is_guest,1,name,count]_ - для прототипа элемента данных LLD, получающего количество гостевых сетей на заданной UAP
+unifi.state[{#SITENAME},uap,{#ID},adopted,get] - для прототипа элемента данных LLD, получающего состояние ключа _adopted_ отдельной UAP.
 
-_unifi.usw.port.state[{$USW_01},{#PORTIDX},port_poe,get]_ - для прототипа элемента данных LLD, получающего значение ключа _port_poe_, относящегося к определенному порту на заданном USW.
+unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get] - для прототипа элемента данных LLD, получающего текущее количество клиентов на заданной UAP, идентифицируемой по MAC-адресу. 
 
-Как можно видеть выше, данные учетной записи пользователя, имеющего доступ к API контроллера UniFi, такие как имя пользователя и пароль, можно задать через макросы {$USERNAME} и {$PASSWORD}, которые должны быть заведены в Zabbix-сервере на уровне узла. Если вы не желаете использовать в запросе, передающимся по сети в виде простого текста, эти секретные сведения, необходимо соответствующим образом изменить как _UserParameter_, так и ключ элемента данных Zabbix - убрать все упоминания об опциях `-u` и `-p` или указать их значения прямо в zabbix_agentd.conf.
+unifi.site.state[TokioOffice,uap,state,sum] - для элемента данных, в котором хранится количество активных UAP из сайта TokioOffice.
+
+Макросы, применяемые в LLD-JSON ({#MACRO}) можно увидеть в результате выполнения групповой операции 'discovery' над интересующим вас типом объекта. 
+
+## Советы
+## Проблемы
