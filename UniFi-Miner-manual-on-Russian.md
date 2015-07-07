@@ -17,7 +17,7 @@
 
 
 ## Обзор
-UniFi Miner - это небольшой, написанный на Perl инструмент, который помогает передать в систему мониторинга (Zabbix) оперативные данные - показатели и настройки, полученные от контроллера UniFi через API, предоставленный компанией Ubiquiti. Low-level Discovery (LLD) запросы Zabbix поддерживаются.
+UniFi Miner - это небольшой, написанный на Perl инструмент, который помогает передать в систему мониторинга (Zabbix) оперативные данные - показатели и настройки, полученные от контроллера UniFi через API, предоставленный компанией Ubiquiti. Low-level Discovery (LLD) запросы Zabbix поддерживаются.  
 
 Практическим итогом взаимодействия UniFi Miner и Zabbix являются графики, подобные представленным ниже.
 
@@ -243,17 +243,17 @@ Miner применяет кэширование JSON, полученных от 
 ## Интеграция с системой мониторинга.
 ### Zabbix
 *************************************
-Zabbix предлагает несколько вариантов взаимодействия с пользовательскими программами:
-- Расширив функциональность Zabbix-агента через [UserParameter](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/userparameters);
-- Используя [внешние проверки](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/external);
-- При помощи ключа [system.run](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/zabbix_agent).
+Zabbix использует несколько вариантов взаимодействия с пользовательскими программами:
+- Через расширение функциональность Zabbix-агента директивой [UserParameter](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/userparameters);
+- При помощи [внешних проверок](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/external);
+- Используя в элементе данных ключ [system.run](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/zabbix_agent).
 
-Самым простым и безопасным мне видится применение UserParameter для расширения функциональности Zabbix-агента установленного на сервере, обслуживающем контроллер UniFi. В этом случае необходимо сформировать строки, аналогичные нижеприведенным:
+Самым простым и безопасным мне видится способ с расширением функциональности Zabbix-агента установленного на сервере, обслуживающем контроллер UniFi. В этом случае необходимо сформировать строки, аналогичные нижеприведенным:
 
-Для выполнения UniFi Miner в режиме формирования LLD-JSON 
-(1) `UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -a discovery -o $1 -s $2`
+`\# (1) Для выполнения UniFi Miner в режиме формирования LLD-JSON  
+UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery `
 
-Для выполнения запросов с использованием ID объекта
+\#Для выполнения запросов с использованием ID объекта
 (2) `UserParameter=unifi.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -i $3 -k $4 -a $5`
 
 Для выполнения запросов с использованием MAC объекта
@@ -268,7 +268,7 @@ Zabbix предлагает несколько вариантов взаимод
 
 В случае успеха для обращения к созданным UserParameter, можно использовать элементы данных Zabbix с ключами:
 
-(1) _unifi.discovery[uap]_ - для правила LLD, получающего в ответ перечень точек доступа UniFi (UAP).
+(1) _unifi.discovery[,uap]_ - для правила LLD, получающего в ответ перечень всех точек доступа UniFi (UAP) на всех сайтах.
 
 (1) _unifi.discovery[uap,TokioOffice]_ - то же самое, но для сайта TokioOffice.
 
