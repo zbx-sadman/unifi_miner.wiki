@@ -41,7 +41,7 @@ UniFi Miner - это небольшой, написанный на Perl инст
 ## Установка
 Установка UniFi Miner достаточно незамысловата. Для ее осуществления необходимо:
 
-1. Получить ПО с сайта GitHub: `git clone https://github.com/zbx-sadman/unifi_miner` (?);
+1. Получить ПО с сайта GitHub: `git clone https://github.com/zbx-sadman/unifi_miner`;
 2. Установить необходимые модули Perl. Для этого можно воспользоваться как штатным средством Perl - `cpan Data::Dumper JSON::XS IO::Socket::SSL LWP Time::HiRes`, так и пакетным менеджером вашей ОС - `aptitude install libjson-xs-perl libwww-perl libio-socket-ssl-perl libdata-dumper-simple-perl libtime-hires-perl`;
 3. Выставить необходимый для выполнения Perl-сценария режим доступа к файлу: `chmod 0755 unifi_miner/unifi_miner.pl`
 
@@ -174,70 +174,54 @@ Miner применяет кэширование JSON, полученных от 
 
 ### Примеры использования UniFi Miner
 
-Получение списка объектов по умолчанию в формате Zabbix Low-level Discovery (LLD) из сайта 'default'
-
+Получение списка объектов по умолчанию в формате Zabbix Low-level Discovery (LLD) из сайта 'default'  
 `./unifi_miner.pl`
 
-Получение самого актуального списка объектов "точка доступа UniFi" (UAP) в формате LLD из сайта 'default' напрямую с контроллера (без применения кэша)
-
+Получение самого актуального списка объектов "точка доступа UniFi" (UAP) в формате LLD из сайта 'default' напрямую с контроллера (без применения кэша)  
 `./unifi_miner.pl -o uap -c 0 -a discovery`
 
-То же самое, но при работе с контроллером v3, находящимся по адресу https://127.0.0.2:8443
-
+То же самое, но при работе с контроллером v3, находящимся по адресу https://127.0.0.2:8443  
 `./unifi_miner.pl -o uap -v v3 -l https://127.0.0.2:8443 -c 0 -a discovery`
 
-Получение количества UAP, зарегистрированных на контроллере 
-
+Получение количества UAP, зарегистрированных на контроллере  
 `./unifi_miner.pl -o uap -k items_num -a get`
 
-Получение количества UAP в сайте 'TokioOffice', находящихся в состоянии _adopted_.
-
-`./unifi_miner.pl -s TokioOffice -o uap -k adopted -a sum` 
+Получение количества UAP в сайте 'TokioOffice', находящихся в состоянии _adopted_.   
+`./unifi_miner.pl -s TokioOffice -o uap -k adopted -a sum`
 
 Получение количества клиентов, обслуживаемых на данный момент всеми UAP.
-Обратите внимание, что второй способ сработает быстрее, но может быть применен только совместно с контроллерами v3, v4.
-
-`./unifi_miner.pl -o uap -k num_sta -a sum`
+Обратите внимание, что второй способ сработает быстрее, но может быть применен только совместно с контроллерами v3, v4.  
+`./unifi_miner.pl -o uap -k num_sta -a sum`  
 `./unifi_miner.pl -s TokioOffice -o site -k num_sta -a get`
 
-Получение количества клиентов в статусе 'гость', обслуживаемых на данный момент конкретной UAP
-
+Получение количества клиентов в статусе 'гость', обслуживаемых на данный момент конкретной UAP  
 `./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k guest-num_sta -a get`
 
-Получение значения ключа tx_dropped, находящегося в таблице (вложенном объекте) stat конкретной UAP
-
+Получение значения ключа tx_dropped, находящегося в таблице (вложенном объекте) stat конкретной UAP  
 `./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k stat.tx_dropped -a get`
 
 Получение версии прошивки (ПО) конкретной UAP 
+`./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k version -a get`  
 
-`./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k version -a get`
-
-Получение количества гостевых сетей, обслуживаемых конкретной UAP
-
+Получение количества гостевых сетей, обслуживаемых конкретной UAP  
 `./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k vap_table.is_guest -a sum`
 
-Получение имен ключей и внутренних идентификаторов точек доступа в файл report.txt
-
+Получение имен ключей и внутренних идентификаторов точек доступа в файл report.txt  
 `./unifi_miner.pl -o uap -d 3 > report.txt`
 
 Получение данных о количестве клиентов, подключенных на данный момент к UAP с MAC 00:27:22:d8:33:23 с проверкой актуальности кэша в 1ч (3600 сек)
+`./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 3600 -a get`  
 
-`./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 3600 -a get`
-
-Получение количества портов определенного коммутатора UniFi, находящихся в состоянии 'POE enable'.
-
+Получение количества портов определенного коммутатора UniFi, находящихся в состоянии 'POE enable'.  
 `./unifi_miner.pl -o usw -i 5523fd299932508fda3fe987 -k "port_table.[poe_enable=1].up" -a sum`
 
-Получение значения ESSID гостевой беспроводной сети с шифрованием WEP, поддерживаемой конкретной точкой с MAC 00:27:22:d8:33:23. Возвращается ESSID первой найденной в JSON сети.
-
+Получение значения ESSID гостевой беспроводной сети с шифрованием WEP, поддерживаемой конкретной точкой с MAC 00:27:22:d8:33:23. Возвращается ESSID первой найденной в JSON сети.  
 `./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k "vap_table.[is_guest=1&is_wep=1].essid" -a get`
 
-Получение значения потребляемой мощности POE порта #13 (ключ _poe_power_), коммутатора с заданным ID
-
+Получение значения потребляемой мощности POE порта #13 (ключ _poe_power_), коммутатора с заданным ID  
 `./unifi_miner.pl -o usw -i 5523fd299932508fda3fe987 -k "port_table.[port_idx=13].poe_power" -a get`
 
-Получение значения ключа _jumbo_, относящегося к порту коммутатора, имеющему алиас "Port 1"
-
+Получение значения ключа _jumbo_, относящегося к порту коммутатора, имеющему алиас "Port 1"  
 `./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].jumbo" -a get`
 
 ## Интеграция с системой мониторинга.
@@ -250,17 +234,18 @@ Zabbix использует несколько вариантов взаимод
 
 Самым простым и безопасным мне видится способ с расширением функциональности Zabbix-агента установленного на сервере, обслуживающем контроллер UniFi. В этом случае необходимо сформировать строки, аналогичные нижеприведенным:
 
-`\# (1) Для выполнения UniFi Miner в режиме формирования LLD-JSON  
-UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery `
+    # (1) Для выполнения UniFi Miner в режиме формирования LLD-JSON  
+    UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery `
 
-\#Для выполнения запросов с использованием ID объекта
-(2) `UserParameter=unifi.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -i $3 -k $4 -a $5`
+    # (2) Для выполнения запросов с использованием ID объекта  
+    UserParameter=unifi.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -i $3 -k $4 -a $5
 
-Для выполнения запросов с использованием MAC объекта
-(3) `UserParameter=unifi.state.mac[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -m $3 -k $4 -a $5`
+    # (3) Для выполнения запросов с использованием MAC объекта  
+    UserParameter=unifi.state.mac[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -m $3 -k $4 -a $5
 
-Для получения информации о метриках определенного сайта. Обратите внимание на то, что в данную группу включается не только объект типа _site_, но и иные.
-(4) `UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -k $3 -a $4`
+    # (4) Для получения информации о метриках определенного сайта. 
+    # Обратите внимание на то, что в данную группу включается не только объект типа _site_, но и иные.    
+    UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -k $3 -a $4`
 
 Эти строки можно как включить напрямую в конфигурационный файл Zabbix агента, так и вынести в отдельный файл, подключив его при помощи директивы _Inclide=_.
 
@@ -268,15 +253,20 @@ UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $
 
 В случае успеха для обращения к созданным UserParameter, можно использовать элементы данных Zabbix с ключами:
 
-(1) _unifi.discovery[,uap]_ - для правила LLD, получающего в ответ перечень всех точек доступа UniFi (UAP) на всех сайтах.
+(1) Для правила LLD, получающего в ответ перечень всех точек доступа UniFi (UAP) из всех сайтах.   
+_unifi.discovery[,uap]_
 
-(1) _unifi.discovery[uap,TokioOffice]_ - то же самое, но для сайта TokioOffice.
+(1) То же самое, но для сайта TokioOffice.   
+_unifi.discovery[uap,TokioOffice]_
 
-(2) unifi.state[{#SITENAME},uap,{#ID},adopted,get] - для прототипа элемента данных LLD, получающего состояние ключа _adopted_ отдельной UAP.
+(2) Для прототипа элемента данных LLD, получающего состояние ключа _adopted_ отдельной UAP.   
+_unifi.state[{#SITENAME},uap,{#ID},adopted,get]_
 
-(3) unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get] - для прототипа элемента данных LLD, получающего текущее количество клиентов на заданной UAP, идентифицируемой по MAC-адресу. 
+(3) для прототипа элемента данных LLD, получающего текущее количество клиентов на заданной UAP, идентифицируемой по MAC-адресу.   
+_unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get]_
 
-(4) unifi.site.state[TokioOffice,uap,state,sum] - для элемента данных, в котором хранится количество активных UAP из сайта TokioOffice.
+(4) Для элемента данных, в котором хранится количество активных UAP из сайта TokioOffice.
+_unifi.site.state[TokioOffice,uap,state,sum]_
 
 Макросы, применяемые в LLD-JSON ({#MACRO}) можно увидеть в результате выполнения групповой операции 'discovery' над интересующим вас типом объекта. 
 
@@ -307,9 +297,8 @@ UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $
 
 Исправление: раскомментируйте в начале кода UniFi Miner строки
 
-`#use IO::Socket::SSL;`
-
-`#IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'tlsv1', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));`
+    #use IO::Socket::SSL;`
+    #IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'tlsv1', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));`
 
 #### C PPerl
 Проявление: после замены в файле Perl-сценария вызова _perl_ на _pperl_ UniFi Miner перестает нормально работать, запускается через раз. Видны ошибки типа 'Cannot open lock file'.
@@ -325,6 +314,6 @@ UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $
 #### C файлами кэша UniFi Miner
 Проявление: в качестве результата работы Perl-сценарий выдает ошибку вида '...unlink error' или 'Presumably no rights to unlink'.
 
-Возможная причина: вы запускали сценарий, работающий в обычном режиме из под учетной записи ограниченного пользователя (например zabbix) под учетной записью иного пользователя (например root). Это привело к созданию файлов кэша, которые невозможно удалить под учетной записью ограниченного пользователя.
+Возможная причина: вы запускали сценарий, работающий в обычном режиме из под учетной записи ограниченного пользователя (например _zabbix_) под учетной записью иного пользователя (например _root_). Это привело к созданию файлов кэша, которые невозможно удалить под учетной записью ограниченного пользователя.
 
 Исправление: удалите из _cache_root_ файлы, не принадлежащие ограниченному пользователю. Вскоре они будут пересозданы. Для ускорения процесса можно удалить все файлы кэша UniFi Miner.
