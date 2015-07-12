@@ -277,12 +277,12 @@ _unifi.site.state[TokioOffice,uap,state,sum]_
 #### C соединением по TLSv1
 Проявление: отказ в соединении с сервером с кодом ошибки 500.  При использовании опции **-d 3** наблюдается строка 'SSL routines:SSL23_GET_SERVER_HELLO:unknown protocol'.
 
-Возможная причина: ошибка в модуле LWP - игнорируется опция 'SSL_verify_mode', осуществляется попытка соединения с применением  SSLv2/SSLv3 вместо TLSv1.
+Возможная причина: ошибка в модуле LWP или вызываемом им IO::Socket::SSL - игнорируется опция 'SSL_verify_mode', осуществляется попытка соединения с применением  SSLv2/SSLv3 вместо используемого контроллером UniFi TLSv1.
 
 Исправление: раскомментируйте в начале кода UniFi Miner строки:
 
-    #use IO::Socket::SSL;`
-    #IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'tlsv1', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));`
+    #use IO::Socket::SSL;
+    #IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'tlsv1', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));
 
 #### C PPerl
 Проявление: после замены в файле Perl-сценария вызова _perl_ на _pperl_ UniFi Miner перестает нормально работать, запускается через раз. Видны ошибки типа 'Cannot open lock file'.
