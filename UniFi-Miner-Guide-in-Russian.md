@@ -170,51 +170,66 @@ Miner применяет кэширование JSON данных, получе�
 
 ### Примеры использования UniFi Miner
 Получение списка объектов по умолчанию в формате Zabbix Low-level Discovery (LLD) из сайта по умолчанию.  
-`./unifi_miner.pl`
+
+    ./unifi_miner.pl
 
 Получение самого актуального списка объектов "точка доступа UniFi" (UAP) в формате LLD из сайта сайта по умолчанию. Данные берутся напрямую с контроллера (без применения кэша).
-`./unifi_miner.pl -o uap -c 0 -a discovery`
+
+    ./unifi_miner.pl -o uap -c 0 -a discovery
 
 То же самое, но при работе с контроллером v3, находящимся по адресу https://127.0.0.2:8443  
-`./unifi_miner.pl -o uap -v v3 -l https://127.0.0.2:8443 -c 0 -a discovery`
+
+    ./unifi_miner.pl -o uap -v v3 -l https://127.0.0.2:8443 -c 0 -a discovery
 
 Получение количества UAP, зарегистрированных на контроллере.  
-`./unifi_miner.pl -o uap -k items_num -a get`
+
+    ./unifi_miner.pl -o uap -k items_num -a get
 
 Получение количества UAP в сайте 'TokioOffice', находящихся в состоянии _adopted_.   
-`./unifi_miner.pl -s TokioOffice -o uap -k adopted -a sum`
+
+    ./unifi_miner.pl -s TokioOffice -o uap -k adopted -a sum
 
 Получение количества клиентов, обслуживаемых на данный момент всеми UAP.
 Обратите внимание, что второй способ сработает быстрее, но может быть применен только совместно с контроллерами v3, v4.  
-`./unifi_miner.pl -o uap -k num_sta -a sum`  
-`./unifi_miner.pl -s TokioOffice -o site -k num_sta -a get`
+
+    ./unifi_miner.pl -o uap -k num_sta -a sum
+    ./unifi_miner.pl -s TokioOffice -o site -k num_sta -a get
 
 Получение количества клиентов в статусе 'гость', обслуживаемых на данный момент конкретной UAP.  
-`./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k guest-num_sta -a get`
+
+    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k guest-num_sta -a get
 
 Получение значения ключа tx_dropped, находящегося в таблице (вложенном объекте) stat конкретной UAP.  
-`./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k stat.tx_dropped -a get`
+
+    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k stat.tx_dropped -a get
 
 Получение количества гостевых сетей, обслуживаемых конкретной UAP  
-`./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k vap_table.is_guest -a sum`
+
+    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k vap_table.is_guest -a sum
 
 Получение имен ключей и внутренних идентификаторов точек доступа в файл report.txt  
-`./unifi_miner.pl -o uap -d 3 > report.txt`
+
+    ./unifi_miner.pl -o uap -d 3 > report.txt
 
 Получение данных о количестве клиентов, подключенных на данный момент к UAP с MAC 00:27:22:d8:33:23 с проверкой актуальности кэша в 1ч (3600 сек)
-`./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 3600 -a get`  
+
+    ./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 3600 -a get
 
 Получение количества портов определенного коммутатора UniFi, находящихся в состоянии 'POE enable'.  
-`./unifi_miner.pl -o usw -i 5523fd299932508fda3fe987 -k "port_table.[poe_enable=1].up" -a sum`
+
+    ./unifi_miner.pl -o usw -i 5523fd299932508fda3fe987 -k "port_table.[poe_enable=1].up" -a sum
 
 Получение значения ESSID гостевой беспроводной сети с шифрованием WEP, поддерживаемой конкретной точкой с MAC 00:27:22:d8:33:23. Возвращается ESSID из первого найденного JSON-объекта.  
-`./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k "vap_table.[is_guest=1&is_wep=1].essid" -a get`
+
+    ./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k "vap_table.[is_guest=1&is_wep=1].essid" -a get
 
 Получение значения потребляемой мощности POE порта #13 (ключ _poe_power_), коммутатора с заданным ID.   
-`./unifi_miner.pl -o usw -i 5523fd299932508fda3fe987 -k "port_table.[port_idx=13].poe_power" -a get`
+
+    ./unifi_miner.pl -o usw -i 5523fd299932508fda3fe987 -k "port_table.[port_idx=13].poe_power" -a get
 
 Получение значения ключа _jumbo_, относящегося к порту коммутатора, имеющему алиас "Port 1".  
-`./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].jumbo" -a get`
+
+    ./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].jumbo" -a get
 
 ## Интеграция с системой мониторинга.
 ### Zabbix
