@@ -19,12 +19,11 @@
   - File cache
 
 ## Overview
-
-UniFi Miner - is a small tool written in Perl, which helps deliver to the monitoring system (Zabbix) operational data - metrics and settings obtained from the UniFi controller via API, provided by Ubiquiti. Zabbix's Low-level Discovery (LLD) protocol are supported.
+UniFi Miner - is a small tool written in Perl, which helps deliver to the monitoring system (Zabbix) operational data - metrics and settings obtained from the UniFi controller via API, provided by Ubiquiti. Zabbix's Low-level Discovery (LLD) protocol are supported. Also, there is highspeed client-server analog of UniFi Miner : UniFi Proxy
 
 The practical result of the interaction of UniFi Miner and Zabbix is ​​a graph like shown below.
 
-The number of clients served by the access point (UAP) 
+The number of clients served by the access points (UAP) 
 ![Zabbix: connected clients](http://community.ubnt.com/t5/image/serverpage/image-id/53219iB1CA79D24EFB2BEB/image-size/original)
 
 Traffic on the wireless network 
@@ -37,24 +36,16 @@ The number of wireless access points within the site of a particular condition
 
 - OS Linux;
 - UniFi controller v2, v3, v4.
-Just as Perl is a cross-platform programming language, the UniFi Miner, theoretically, it can be adapted to work on a variety of operating systems. However, the ability to run software on OS different from the development environment - Debian Linux, has not been investigated. The main test is the controller UniFi v4. An additional, but less careful (because of lack of it in operation) - to v3. The code for the v2 is written with the assumption that it is close to v3, with some exceptions. Such as, for example, lack of sites.
+Just as Perl is a cross-platform programming language, the UniFi Miner, theoretically, it can be adapted to work on a variety of operating systems. However, the ability to run software on OS different from the development environment - Debian Linux, has not been investigated. The main test procedure maded on UniFi controller v4. An additional, but less careful (because not used in production) - to v3. The code for the v2 is written with the assumption that it is close to v3, with some exceptions. Such as, for example, no sites supporting.
 
-# UniFi Miner
+##Tool using
 
-It is a small tool for real-time data obtaining from the UniFi controller in a form suitable for use with Zabbix.
-With it, any indicators and settings that are available through the API provided by Ubiquiti can be delivered to Zabbix.
-The practical result of the interaction of UniFi Miner and Zabbix is a graphs like shown below.
-![Zabbix: connected clients](http://community.ubnt.com/t5/image/serverpage/image-id/53219iB1CA79D24EFB2BEB/image-size/original)
-![Zabbix: wireless traffic](http://community.ubnt.com/t5/image/serverpage/image-id/53220i560F367ED5A3F002/image-size/original)
-![Zabbix: UAPs number](http://community.ubnt.com/t5/image/serverpage/image-id/53221i96063A4C5769E904/image-size/original)
+    unifi_miner.pl [-o object] [-i id | -m mac] [-k key] [-l location] [-s site] [-u username] [-p password] [-v controller_ver] [-a action] [-d debug_level] [-n null_replacer] [-c sec]
 
-## Tool using
-
-`unifi_miner.pl [-o object] [-i id | -m mac] [-k key] [-l location] [-s site] [-u username] [-p password] [-v controller_ver] [-a action] [-d debug_level] [-n null_replacer] [-c sec]`
 
 where:
 
-`-o` [ _wlan_ ] type of object: _wlan_, _uap_, _usw_, _usg_, _uvp_;
+**-o** [ _wlan_ ] type of object: _wlan_, _uap_, _usw_, _usg_, _uvp_;
 
 `-i` the internal object ID;
 
