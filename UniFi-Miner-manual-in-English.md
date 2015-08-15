@@ -10,8 +10,8 @@
   - Examples of requests
 * Integration with system monitoring
   - Zabbix
-* Advice
-  - Acceleration UniFi Miner
+* Tips
+  - UniFi Miner acceleration 
 * Troubleshooting
   - Authorization
   - TLSv1 connection
@@ -331,20 +331,31 @@ In this case, you must form a line similar to the following:
 These lines can be included into a Zabbix-agent's configuration file or make a separate and connecting it with _Inclide=_ directive. 
 Afterwards restart the Zabbix agent and check the UniFi Miner work: `zabbix_agentd -t unifi.discovery[wlan]`. 
 
-#On success, use  UserParameter, you can use the data elements Zabbix with keys:
+On success, create on the Zabbix-server data items with the keys like following:
 
-Then, create on the Zabbix-server items with the following keys:
+(1) For LLD rules, receiving in response a list of all access points UniFi (UAP) from all sites.
+_unifi.discovery[,uap]_
 
-_unifi.discovery[uap, {$USERNAME}, {$PASSWORD}]_ - for the LLD rule, getting a list of UAP's.
+(1) The same but for the _TokioOffice_ site .
+_unifi.discovery[TokioOffice,uap]_
 
-_unifi.uap.state[{#ID}, num_sta]_ - for the LLD item prototype, that take the current number of customers, connected to given UAP.
+(2) For the LLD's data item prototype, that get 'adopted' status of certain UAP.
+unifi.state[{#SITENAME},uap,{#ID},adopted,get]
 
-_unifi.site.state[uap, isolated, sum]_ - for the item, that take number of _isolated_ UAP's
+(3) For the LLD's data item prototype, that get number of clients at a given UAP, identified by MAC address.
+_unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get]_
 
-_unifi.uap.vapt.state[{#ID},is_guest,1,name,count]_ - for the LLD item prototype, that get the number of guest wireless networks on the specified UAP
+(4) For the LLD's data item prototype, that stores the number of active UAPs from the UniFi site _TokioOffice_. _unifi.site.state[TokioOffice,uap,state,sum]_
 
-_unifi.usw.port.state[{$USW_01},{#PORTIDX},port_poe,get]_ - for the LLD item prototype, receiving a value of _port_poe_ key, relating to a specific port on a given USW.
+The macros used in LLD (_{#MACRO}_) can be found in output of _discovery_ group operations with desired object type.
 
-As can be seen above, the user account that used to access to UniFi controller via API, such as username and password, can be specified as macros {$USERNAME} and {$PASSWORD}, which should be defined in Zabbix-server at the host level.
+##Tips
+###UniFi Miner acceleration
 
-If you do not want to use in the request, that sent across the network in plain text, the sensitive information, you must be appropriately changed _UserParameter_ and key of Zabbix's item - remove all mention of the options `-u` and` -p` or specify their values directly in zabbix_agentd.conf.
+If your host or template in Zabbix contains a large number of data items, calling a Perl-script execution, then most likely, you will face the problem of the high CPU load. The load increase in occurs every time when Zabbix's data item updated, because external program is started. Thus, the more often updates of data items calling more simultaneously executed UniFi Miner instances on your server. And the biggest will be its CPU/RAM load. Unfortunately, at the moment, there is no simple possibility to radically improve the perfomance, but there are a number of tricks, which allows to reduce the run time of a Perl script (Note: use [UniFi Proxy](https://github.com/zbx-sadman/unifi_proxy) instead Miner, if high speed is need).
+
+1. The simplest way is reducing the number of obtained metrics and/or increase the time of polling. In addition: use a simple keys to avoid the filters using in the complex keys and unwarranted group operations (for example, the value of _num_sta_ key within the _site_ object will be obtained faster than the _sum_ of the values of _num_sta_ keys within _uap_ objects) or identify UniFi devices by MAC address. When Miner used with Zabbix, you must to specify the type of data item as a _Zabbix agent (active)_ - in this case the results will be sent to the server as bulk.
+
+2. More difficult is to disable unused modules in Perl scripts, which reduce the initialization time. These can be considered: 'Data::Dumper' module (and u you will not be able to use the debugging, using the option **-d**), 'strict' and 'warnings' pragma. Just disable its with '#' symbol in the beginning _unifi_miner.pl_.
+
+3. The most effective way is using [Persistent Perl](https://metacpan.org/pod/PPerl). Its can be installed from CPAN: `cpan PPerl` or from the system repository: `aptitude install pperl`. Then you should replace _perl_ to _pperl_ into shebang at the first line of a Perl script. However, this method is really difficult - most likely you will encounter problems using this utility. How to solve some of them described in "Troubleshooting" section.
