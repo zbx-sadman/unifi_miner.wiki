@@ -13,10 +13,11 @@
 * Tips
   - UniFi Miner acceleration 
 * Troubleshooting
-  - Authorization
-  - TLSv1 connection
-  - PPerl
-  - File cache
+  - Connection to the UniFi controller refused 
+  - Error _SSL23_GET_SERVER_HELLO:unknown protocol_ caused
+  - Problems that appear with PPerl using
+  - Low-level discovering rule not running or new values into data items does not appear
+  - Zabbix's data item going to UNSUPPORTED state
 
 ## Overview
 UniFi Miner - is a small tool written in Perl, which helps deliver to the monitoring system (Zabbix) operational data - metrics and settings obtained from the UniFi controller via API, provided by Ubiquiti. Zabbix's Low-level Discovery (LLD) protocol are supported. Also, there is highspeed client-server analog of UniFi Miner: UniFi Proxy
@@ -359,3 +360,46 @@ If your host or template in Zabbix contains a large number of data items, callin
 2. More difficult is to disable unused modules in Perl scripts, which reduce the initialization time. These can be considered: 'Data::Dumper' module (and u you will not be able to use the debugging, using the option **-d**), 'strict' and 'warnings' pragma. Just disable its with '#' symbol in the beginning _unifi_miner.pl_.
 
 3. The most effective way is using [Persistent Perl](https://metacpan.org/pod/PPerl). Its can be installed from CPAN: `cpan PPerl` or from the system repository: `aptitude install pperl`. Then you should replace _perl_ to _pperl_ into shebang at the first line of a Perl script. However, this method is really difficult - most likely you will encounter problems using this utility. How to solve some of them described in "Troubleshooting" section.
+
+##Troubleshooting
+###Connection to the UniFi controller refused 
+Symptom: connection to the UniFi controller refused with a valid user credentials when Miner try to access the controller's API.
+
+Possible reason: incorrect version of the controller.
+
+Fix: check of **-v** option value or the contents of the variable _$globalConfig->{'version'}_ (you can use **-d 2** to view it).
+
+###Error _SSL23_GET_SERVER_HELLO:unknown protocol_ caused
+Symptom: connection to the UniFi controller with error code 500. Error string 'SSL routines:SSL23_GET_SERVER_HELLO:unknown protocol' on debug level 3 (**-d 3**) is showed
+
+Possible reason: LWP module is not supported option 'SSL_verify_mode' and use SSLv2/SSLv3 protocol to connection  UniFi controller, when TLSv1 expected.
+
+Fix: uncomment following lines in the beginning of the UniFi Miner code:
+
+    #use IO::Socket::SSL;
+    #IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'tlsv1', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));
+
+###Problems that appear with PPerl using
+Symptom: after replacing _perl_ shebang to _pperl_ in the UniFi Miner code, script does not run correctly, in the console output found an errors like 'Cannot open lock file'.
+
+Possible reason (1): In home directory of user, which used to run UniFi Miner (under Zabbix-agent or otherways) _.pperl_ directory is missing or rights not allow write to it. In earlier versions of PPerl there was the option **-T**, which was used to specify the working files location, but in modern (0.25) directory path hardcoded and cannot be changed.
+
+Fix (1): create .pperl directory  into the user's home directory and/or set correct access rights. The path to the home directory can be found with the command `cat /etc/passwd | grep zabbix` (if zabbix user's account is used).
+
+Possible reason (2): no free space on the partition where PPerl worki files must be placed.
+
+Fix (2): free some space.
+
+###Low-level discovering rule not running or new values into data items does not appear
+Symptom: a Miner script fails with the error like '...unlink error' or 'Presumably no rights to unlink', which is showed in the Zabbix's web interface. The LLD rule fails with error "Value should be a JSON object".
+
+Possible reason: there was a single or multiple script runs under the account other (e.g. _root_), that of a limited user (e.g. _zabbix_) account. Causing the cache files were created and owned by non-regular user and cannot be deleted with limited user.
+
+Fix: Change group/owner of the cache files or delete them from _cache_root_. If u delete its, they will be recreated when UniFi Miner will be started. To speed up the fix process you can delete all the cache files.
+
+###Zabbix's data item going to UNSUPPORTED state
+Symptom: complex keys, which contains the filter causes data item going to UNSUPPORTED state.
+
+Possible reason: the Zabbix agent cannot process the key containing the characters'[', '&', ']' and etc.
+
+Fix: use the _UnsafeUserParameters=1_ directive in the Zabbix-agent configuration file.
