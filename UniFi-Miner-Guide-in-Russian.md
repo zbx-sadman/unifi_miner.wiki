@@ -127,8 +127,9 @@ MAC-адрес сетевого устройства UniFi.
 - _get_ - получение значения метрики, заданной ключом (**-k**) содержащейся в единственном или первом подходящем под условия фильтра объекте;
 - _count_ - получение количества найденных JSON-ключей, подходящих под условие фильтра;
 - _sum_ - вычисление суммы метрик, принадлежащим разным объектам одного типа.
-- _pcount_ - вычисление процента найденных при применении фильтра JSON-ключей от их общего количества. 
-- _psum_ - вычисление процента суммы значений отфильтрованных JSON-ключей от их общей суммы.
+- _percount_ - вычисление процента найденных при применении фильтра JSON-ключей от их общего количества. 
+- _persum_ - вычисление процента суммы значений отфильтрованных JSON-ключей от их общей суммы.
+- _avgsum_ - вычисление среднего арифметического суммы значений отфильтрованных JSON-ключей.
 
 Несомненно, что некоторые групповые операции дублируют функциональность системы мониторинга, но существуют ситуации, в которых вычисления на стороне UniFi Miner применять предпочтительней. Так, например, доставка значений метрик в Zabbix, как правило, не синхронизирована во времени. Метрика _num_sta_ (количество обслуживаемых клиентов) одной беспроводной точки доступа, ко времени получения аналогичной метрики со второй или третьей точки, может измениться весьма значительно. Таким образом, в Zabbix будет невозможно произвести какую-либо групповую операцию в рамках одного временного промежутка и получить результат, отражающий действительность. Так же, на мой взгляд, не имеет смысла доставлять в систему мониторинга и хранить в ней метрики, предназначенные только для суммирования или подсчета: например, состояние _authorized_ подключенного к точке доступа клиента при необходимости наблюдения за ростом неавторизованных подключений (pending users).
  
@@ -144,8 +145,7 @@ MAC-адрес сетевого устройства UniFi.
 
 Опция актуальна для контроллеров v3, v4. Начиная с версии 1.1.0, в случае отсутствия имени, Miner произведет запрос списка всех существующих на контроллере сайтов и последовательно применит к ним заданную групповую операцию. Результат будет обобщен.
 
-**Внимание!** Обратите внимание на особенность UniFi Controller v4: имя сайта, которое вы видите в web-интерфейсе, является его описанием. Настоящее имя, которое требуется указывать в данном параметре, находится в адресной строке - _https://<unifi>:8443/manage/s/**имя-сайта**/dashboard_.
-
+**Внимание!** Обратите внимание на особенность UniFi Controller v4: имя сайта, которое вы видите в web-интерфейсе, является его описанием. Настоящее имя, которое требуется указывать в данном параметре, находится в адресной строке - _https://<unifi>:8443/manage/s/**имя-сайта**/dashboard_. Таким образом, для сайта 'Tokio Office' именем, которое следует указывать при вызове UniFi Miner для работы с v4, может являться, к примеру 'zc6h0sgv'. 
 
 #####-u [ _stat_ ]
 Имя учетной записи, применяемой для доступа к API контроллера.
@@ -199,48 +199,48 @@ Miner применяет кэширование JSON данных, получе�
 
     ./unifi_miner.pl
 
-Получение самого актуального списка объектов "точка доступа UniFi" (UAP) в формате LLD из сайта 'TokioOffice'. Данные берутся напрямую с контроллера (без применения кэша).
+Получение самого актуального списка объектов "точка доступа UniFi" (UAP) в формате LLD из сайта 'zc6h0sgv' (см. примечание к опции командной строки **-s**). Данные берутся напрямую с контроллера (без применения кэша).
 
-    ./unifi_miner.pl -o uap -s TokioOffice -c 0 -a discovery
+    ./unifi_miner.pl -a discovery -o uap -s zc6h0sgv -c 0
 
 То же самое, но при работе с контроллером v3, находящимся по адресу https://127.0.0.2:8443 
 
-    ./unifi_miner.pl -o uap -s TokioOffice -v v3 -l https://127.0.0.2:8443 -c 0 -a discovery
+    ./unifi_miner.pl -a discovery -o uap -s zc6h0sgv -v v3 -l https://127.0.0.2:8443 -c 0 
 
 Получение количества UAP, зарегистрированных на контроллере. 
 
-    ./unifi_miner.pl -o uap -k items_num -a sum
+    ./unifi_miner.pl -a sum -o uap -k items_num
 
 Количество активных UAP во всех сайтах контроллера
 
-    ./unifi_miner.pl -o uap -k "[state=1].state" -a count
+    ./unifi_miner.pl -a count -o uap -k "[state=1].state"
 
 Процент активных UAP от их общего числа во всех сайтах контроллера
 
-    ./unifi_miner.pl -o uap -k "[state=1].state" -a pcount
+    ./unifi_miner.pl -a percount -o uap -k "[state=1].state"
 
-Получение количества UAP в сайте 'TokioOffice', находящихся в состоянии _adopted_.   
+Получение количества UAP в сайте 'zc6h0sgv', находящихся в состоянии _adopted_.   
 
-    ./unifi_miner.pl -s TokioOffice -o uap -k adopted -a sum
+    ./unifi_miner.pl -a sum -o uap -s zc6h0sgv -k adopted
 
 Получение количества клиентов, обслуживаемых на данный момент всеми UAP.
 Обратите внимание, что второй способ сработает быстрее, но может быть применен только совместно с контроллерами v3, v4.
 
-    ./unifi_miner.pl -o uap  -s TokioOffice -k num_sta -a sum
-    ./unifi_miner.pl -o site -s TokioOffice -k num_sta -a get
+    ./unifi_miner.pl -a sum -o uap  -s zc6h0sgv -k num_sta
+    ./unifi_miner.pl -a get -o site -s zc6h0sgv -k num_sta
 
 Получение количества клиентов в статусе 'гость', обслуживаемых на данный момент конкретной UAP. Заметьте, что при указании имени сайта, Miner обработает запрос быстрее.
 
-    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k guest-num_sta -a get
-    ./unifi_miner.pl -o uap -s TokioOffice -i 5523fe519932508ffaf3b404 -k guest-num_sta -a get
+    ./unifi_miner.pl -a get -o uap -k guest-num_sta -i 5523fe519932508ffaf3b404 
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k guest-num_sta -i 5523fe519932508ffaf3b404 
 
 Получение значения ключа tx_dropped, находящегося в таблице (вложенном объекте) stat конкретной UAP.
 
-    ./unifi_miner.pl -o uap -s TokioOffice -i 5523fe519932508ffaf3b404 -k stat.tx_dropped -a get
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k stat.tx_dropped -i 5523fe519932508ffaf3b404
 
 Получение количества гостевых сетей, обслуживаемых конкретной UAP
 
-    ./unifi_miner.pl -o uap -s TokioOffice -i 5523fe519932508ffaf3b404 -k vap_table.is_guest -a sum
+    ./unifi_miner.pl -a sum -o uap -s zc6h0sgv -k vap_table.is_guest -i 5523fe519932508ffaf3b404 
 
 Получение имен ключей и внутренних идентификаторов точек доступа в файл report.txt
 
@@ -248,56 +248,56 @@ Miner применяет кэширование JSON данных, получе�
 
 Получение данных о количестве клиентов, подключенных на данный момент к UAP с MAC 00:27:22:d8:33:23 с проверкой актуальности кэша в 1ч (3600 сек). Обратите внимание на то, что во втором способе MAC-адрес указан в параметре **-i**. Это справедливо для Miner 1.1.0 и выше.
 
-    ./unifi_miner.pl -o uap -s TokioOffice -m 00:27:22:d8:33:23 -k guest-num_sta -с 3600 -a get
-    ./unifi_miner.pl -o uap -s TokioOffice -i 00:27:22:d8:33:23 -k guest-num_sta -с 3600 -a get
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k guest-num_sta -m 00:27:22:d8:33:23 -с 3600
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k guest-num_sta -i 00:27:22:d8:33:23 -с 3600
 
 LLD-JSON для портов определенного коммутатора UniFi. Заметьте, что в **-k** указан JSON-ключ, определяющий JSON-поддерево, по которому производится построение LLD-ответа. Виртуальный объект _usw_port_table_ применяется только для определения включаемых в LLD-JSON макросов.
                                                    
-    ./unifi_miner.pl -o usw_port_table -s TokioOffice -i 5523fd299932508fda3fe987 -k port_table -a discovery
+    ./unifi_miner.pl -a discovery -o usw_port_table -s zc6h0sgv -k port_table -i 5523fd299932508fda3fe987
 
 Получение количества портов определенного коммутатора UniFi, находящихся в состоянии 'POE enable'. Групповая операция _sum_ применена по причине того, что применение _count_ приведет к вычислению количества ключей "up" вне зависимости от их значения, а следовательно - состояния портов.
 
-    ./unifi_miner.pl -o usw -s TokioOffice -i 5523fd299932508fda3fe987 -k "port_table.[poe_enable=1].up" -a sum
+    ./unifi_miner.pl -a sum -o usw -s zc6h0sgv -k "port_table.[poe_enable=1].up" -i 5523fd299932508fda3fe987 
 
 Получение значения потребляемой мощности POE порта #13 (ключ _poe_power_), коммутатора с заданным ID.   
 
-    ./unifi_miner.pl -o usw -s TokioOffice -i 5523fd299932508fda3fe987 -k "port_table.[port_idx=13].poe_power" -a get
+    ./unifi_miner.pl -a get -o usw -s zc6h0sgv -k "port_table.[port_idx=13].poe_power" -i 5523fd299932508fda3fe987 
 
 Получение количества портов определенного коммутатора UniFi, находящихся в состоянии 'POE enable' и работающих на скорости 1Gbit/sec.
 
-    ./unifi_miner.pl -o usw -s TokioOffice -i 5523fd299932508fda3fe987 -k "port_table.[poe_enable=1&speed=1000].up" -a sum
+    ./unifi_miner.pl -a sum -o usw -s zc6h0sgv -k "port_table.[poe_enable=1&speed=1000].up" -i 5523fd299932508fda3fe987
 
 Получение значения ключа _jumbo_, относящегося к порту коммутатора, имеющему алиас "Port 1".  
 
-    ./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].jumbo" -a get
+    ./unifi_miner.pl -a get -o usw -s zc6h0sgv -k "port_table.[name=Port 1].jumbo" -i 5571c343e4b0c5f69fea8d2c 
 
-Получение количества байт принятых виртуальными точками доступа, работающими в гостевом режиме с шифрованием отличным от WEP и принадлежащим физическим точкам доступа с именами "UAP01" и "UAP08"
+Получение количества байт принятых совокупно виртуальными точками доступа, работающими в гостевом режиме с шифрованием отличным от WEP и принадлежащим физическим точкам доступа с именами "UAP01" и "UAP08"
 
-    ./unifi_miner.pl -o uap -s TokioOffice -k "[name=UAP01|name=UAP08]vap_table.[is_guest=1&is_wep<>1].rx_bytes" -a sum
+    ./unifi_miner.pl -a sum -o uap -s zc6h0sgv -k "[name=UAP01|name=UAP08]vap_table.[is_guest=1&is_wep<>1].rx_bytes"
 
-Процент активных пользователей, поключенных с помощью любых иных устройств, кроме продукции фирмы Apple.
+Процент активных пользователей, подключенных с помощью любых иных устройств, кроме продукции фирмы Apple.
 
-    ./unifi_miner.pl -o user -s TokioOffice -k "[oui<>Apple].oui" -a pcount
+    ./unifi_miner.pl -a percount -o user -s zc6h0sgv -k "[oui<>Apple].oui"
 
 Процент когда-либо подключавшихся пользователей, использовавших продукцию фирмы Apple или Samsung.
 
-    ./unifi_miner.pl -o user -s TokioOffice -k "[oui=Apple|oui=SamsungE]" -a pcount
+    ./unifi_miner.pl -a percount -o alluser -s zc6h0sgv -k "[oui=Apple|oui=SamsungE]"
 
 Версия ПО контроллера UniFi
 
-    ./unifi_miner.pl -o sysinfo -k version -a get
+    ./unifi_miner.pl -a get -o sysinfo -k version
 
 Состояние модуля WLAN, отображаемого на dashboard веб-интерфейса контроллера UniFi
 
-    ./unifi_miner.pl -o health -s TokioOffice -k "[subsystem=wlan].status" -a get
+    ./unifi_miner.pl -a get -o health -s zc6h0sgv -k "[subsystem=wlan].status"
 
 LLD-JSON для VOIP-устройств, зарегистрированных на контроллере
 
-    ./unifi_miner.pl -o extension -s TokioOffice -a discovery
+    ./unifi_miner.pl -a discovery -o extension -s zc6h0sgv
 
 Абонентский номер VOIP-устройства, ассоциированный с extension с заданным ID
 
-    ./unifi_miner.pl -o number -s TokioOffice -k "[extension_id=5698e7779932af54c74bad18].number" -a get
+    ./unifi_miner.pl -a get -o number -s zc6h0sgv -k "[extension_id=5698e7779932af54c74bad18].number"
 
 
 ## Интеграция с системой мониторинга.
@@ -409,4 +409,3 @@ _unifi.site.state[TokioOffice,uap,state,sum]_
 Возможная причина: Miner использует специально созданную для него учетную запись для доступа к контроллеру. Эта учетная запись не имеет доступа к сайтам, данные которых не учитываются при работе.
 
 Исправление: создайте используемую учетную запись с одинаковым паролем во всех сайтах контроллера или воспользуйтесь учетной записью, созданной по умолчанию.
-
