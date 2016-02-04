@@ -119,7 +119,7 @@ The value of JSON-key _mac_. The option is valid only when used with the v4 cont
 In _mac_ option using case, data search will be maded by the controller, but not slow Perl-script.
 I recommend the mandatory use this method of addressing with site, which contained a large number UniFi devices. When using the **-m**, **-i** option is not required.
 
-Attention! In a future release of UniFi Miner support this parameter is discontinued. Instead, use **-i**.
+**Attention!** In a future release of UniFi Miner support this parameter is discontinued. Instead, use **-i**.
 
 #####-k []
 
@@ -174,7 +174,9 @@ In this case taking big JSON-response from the controller within the same host w
 
 The name of the site, to which explored object or UniFi device is adopted.
 
-Option actual for v3, v4 controllers only.
+Option actual for v3, v4 controllers only. Since v1.1.0, if there is no name, Miner will make a request a list of all existing sites on the controller and consistently apply them to a given group operation. The result will be summarized.
+
+**Attention!** Note the UniFi Controller v4 feature: site name that you see in the web-interface, is its description. Its real name, which is required to specify in this parameter, located in the url bar - _https://unifi:8443/manage/s/the-sitename/dashboard_. Thus, for the site 'Tokio Office' name, which should be used in UniFi Miner command line, may be, for example, 'zc6h0sgv'.
 
 #####-u [ _stat_ ]
 
@@ -252,13 +254,13 @@ However, some of existing and valid JSON keys can have a _null_ value (see optio
 
 ##Examples of using UniFi Miner
 
-Getting LLD-response for a default group of objects within default site
+Getting LLD-response for a default object type within all sites
 
     ./unifi_miner.pl
 
-Getting LLD-response for a group of objects "access point" within default site
+Getting LLD-response for most actual list of "access point" objects within 'zc6h0sgv' site (see Note to the **-s** option). The data is taken from the controller directly (without the use of cache).
 
-    ./unifi_miner.pl -o uap
+    ./unifi_miner.pl -a discovery -o uap -s zc6h0sgv -c 0
 
 The same, but when working with the controller _v3_, located at https://127.0.0.2:8443
 
