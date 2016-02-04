@@ -264,67 +264,72 @@ Getting LLD-response for most actual list of "access point" objects within 'zc6h
 
 The same, but when working with the controller _v3_, located at https://127.0.0.2:8443
 
-    ./unifi_miner.pl -o uap -v v3 -l https://127.0.0.2:8443
+    ./unifi_miner.pl -a discovery -o uap -s zc6h0sgv -v v3 -l https://127.0.0.2:8443 -c 0 
 
 Getting the number of UAP, registered on the controller
 
-    ./unifi_miner.pl -o uap -k items_num
+    ./unifi_miner.pl -a sum -o uap -k items_num
 
-Getting the number of UAP, with a _adopted_ state 
+Getting the number of active UAP on all controller's sites
 
-    ./unifi_miner.pl -o uap -k adopted -a sum
+    ./unifi_miner.pl -a count -o uap -k "[state=1].state"
 
-Getting the number of clients served at the moment all the UAP
+The percentage of active UAP of the total on all of the controller's sites
 
-    ./unifi_miner.pl -o uap -k num_sta -a sum
+    ./unifi_miner.pl -a percount -o uap -k "[state=1].state"
 
-Getting the number of clients served at the moment a particular UAP
+Getting the number of UAP on 'zc6h0sgv' site, that have _adopted_ state is true
 
-    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k guest-num_sta
+    ./unifi_miner.pl -a sum -o uap -s zc6h0sgv -k adopted
+
+Getting the number of clients served at the moment all the UAP. Note that the second method will work faster, but can only be used on controllers v3, v4
+
+    ./unifi_miner.pl -a sum -o uap  -s zc6h0sgv -k num_sta
+    ./unifi_miner.pl -a get -o site -s zc6h0sgv -k num_sta
+
+Getting the number of clients served at the moment a certain UAP. Note that when you specify the name of the site, Miner process the request quickly.
+
+    ./unifi_miner.pl -a get -o uap -k guest-num_sta -i 5523fe519932508ffaf3b404 
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k guest-num_sta -i 5523fe519932508ffaf3b404 
 
 Getting key _tx_dropped_ value , located in a table (nested objects) _stat_ of given UAP
 
-    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k stat.tx_dropped
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k stat.tx_dropped -i 5523fe519932508ffaf3b404
 
-Getting the firmware (software) version of specific UAP
+Getting the number of guest networks served by a particular UAP
 
-    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k "version"
+    ./unifi_miner.pl -a sum -o uap -s zc6h0sgv -k vap_table.is_guest -i 5523fe519932508ffaf3b404 
 
-Getting the number of guest networks served by a given UAP
-
-    ./unifi_miner.pl -o uap -i 5523fe519932508ffaf3b404 -k vap_table.is_guest -a sum
-
-Write to file _report.txt_ debug data, that contain key names and internal identifiers of "access points" objects.
+Write to file _report.txt_ debug data, that contain key names and internal identifiers of "access points" objects
 
     ./unifi_miner.pl -o uap -d 3 > report.txt
 
-Getting LLD-output for a group of objects "access point" directly to the controller (without cache using)
+Getting the number of clients currently connected to the UAP from the MAC 00:27:22:d8:33:23 with considering that cache is valid for 1 hour (3600 sec). Note that in the second method, MAC-address specified in the parameter **-i**. This is used since Miner 1.1.0
 
-    ./unifi_miner.pl -o uap -c 0
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k guest-num_sta -m 00:27:22:d8:33:23 -с 3600
+    ./unifi_miner.pl -a get -o uap -s zc6h0sgv -k guest-num_sta -i 00:27:22:d8:33:23 -с 3600
 
-Getting the number of UAP, registered on the controller with checking the relevance of the cache (60 sec)
 
-    ./unifi_miner.pl -o uap -k items_num -c 60
+LLD-JSON to UniFi switch ports. Note that **-k** define the JSON-key that refer to JSON-subtree over which the LLD-response build. The virtual object _usw_port_table_ applies only to creating macros that used in LLD-JSON.
 
-Getting the actual data about the number of clients currently connected to the UAP with the MAC 00:27:22:d8:33:23
+    ./unifi_miner.pl -a discovery -o usw_port_table -s zc6h0sgv -k port_table -i 5523fd299932508fda3fe987
 
-    ./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k guest-num_sta -с 0
+Getting the number of UniFi Switch ports that stay in the 'POE enable' condition. The group operation _sum_ applied due to the fact that the use of _count_ lead to the calculation of the number of keys "up", regardless of their value, and consequently - the state of the ports.
 
-Getting the number of guest networks that served specific wireless AP
-
-    ./unifi_miner.pl -o uap -i 5523fd299932508ffaf3b400 -k "vap_table.[is_guest=1].name" -a count
-
-Getting the ESSID of guest wireless network, which used WEP encryption, served specific point with MAC 00:27:22:d8:33:23. ESSID of first found in JSON wireless lan is returned.
-
-    ./unifi_miner.pl -o uap -m 00:27:22:d8:33:23 -k "vap_table.[is_guest=1&is_wep=1].essid" -a get
+    ./unifi_miner.pl -a sum -o usw -s zc6h0sgv -k "port_table.[poe_enable=1].up" -i 5523fd299932508fda3fe987 
 
 Getting value of _port_poe_ key, referring to the port #13 of the switch with the specified ID
 
-    ./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[port_idx=13].port_poe" -a get
+    ./unifi_miner.pl -a get -o usw -s zc6h0sgv -k "port_table.[port_idx=13].poe_power" -i 5523fd299932508fda3fe987 
 
 Getting value of _port_poe_ key, referring to the switch port, having alias "Port 1"
 
-    ./unifi_miner.pl -o usw -i 5571c343e4b0c5f69fea8d2c -k "port_table.[name=Port 1].port_poe" -a get
+    ./unifi_miner.pl -a sum -o usw -s zc6h0sgv -k "port_table.[poe_enable=1&speed=1000].up" -i 5523fd299932508fda3fe987
+
+Getting the value _jumbo_ key that related to a switch port, having alias "Port 1"
+
+    ./unifi_miner.pl -a get -o usw -s zc6h0sgv -k "port_table.[name=Port 1].jumbo" -i 5571c343e4b0c5f69fea8d2c 
+
 
 ##Integration with monitoring system
 ###Zabbix
