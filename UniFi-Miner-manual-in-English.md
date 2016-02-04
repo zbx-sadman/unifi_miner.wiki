@@ -87,7 +87,7 @@ In most cases - its the value of JSON-key _type_, contained in data for object/d
 - _usg_ - UniFi Security Gateway. I haven't any additional information about this device. Data for this object is processed on the general rules, which be applied to other objects;
 - _uph_ - UniFi Phone (UVP).
 - extension - registred VOIP-device information;
-- number - subscriber number that mapped to VOIP-device information;
+- number - phone number that mapped to VOIP-device information;
 - alluser - the user, which listed in the controller's archive (ever connect through any supported by controller device);
 - user - the online user connected through any supported by controller device;
 - health - the current state of UniFi Controller module (see. Dashboard page on v4);
@@ -330,6 +330,37 @@ Getting the value _jumbo_ key that related to a switch port, having alias "Port 
 
     ./unifi_miner.pl -a get -o usw -s zc6h0sgv -k "port_table.[name=Port 1].jumbo" -i 5571c343e4b0c5f69fea8d2c 
 
+Get the number of bytes received collectively virtual access points operating in a guest mode with encryption other than WEP and owned by physical access points "UAP01" and "UAP08"
+
+    ./unifi_miner.pl -a sum -o uap -s zc6h0sgv -k "[name=UAP01|name=UAP08]vap_table.[is_guest=1&is_wep<>1].rx_bytes"
+
+The percentage of active users connected using any other devices other than Apple's devices
+
+    ./unifi_miner.pl -a percount -o user -s zc6h0sgv -k "[oui<>Apple].oui"
+
+Percentage of ever users connect using Apple's or Samsung's devices
+
+    ./unifi_miner.pl -a percount -o alluser -s zc6h0sgv -k "[oui=Apple|oui=SamsungE]"
+
+The average noise level for active clients registered in the access point with the specified MAC-address
+
+    ./unifi_miner.pl -a avgsum -o user -s zc6h0sgv -k "[ap_mac=00:27:22:d8:33:23].noise"
+
+UniFI Controller software Version
+
+    ./unifi_miner.pl -a get -o sysinfo -k version
+
+WLAN module status displayed on the dashboard page of UniFi controller's web interface
+
+    ./unifi_miner.pl -a get -o health -s zc6h0sgv -k "[subsystem=wlan].status"
+
+LLD-JSON for VOIP-devices registered on the controller
+
+    ./unifi_miner.pl -a discovery -o extension -s zc6h0sgv
+
+Phone number for VOIP-device associated with the specified by ID extension
+
+    ./unifi_miner.pl -a get -o number -s zc6h0sgv -k "[extension_id=5698e7779932af54c74bad18].number"
 
 ##Integration with monitoring system
 ###Zabbix
@@ -341,16 +372,19 @@ Zabbix uses several ways to interact with the user programs:
 I see the easiest and safest way of interaction with the expansion functionality of Zabbix agent that installed on the server, where UniFi controller hosted.
 In this case, you must form a line similar to the following:
 
-    # (1) To run UniFi Miner in LLD-JSON output mode
+    # (1) To run UniFi Miner in compatibility mode for the UniFi Proxy template using
+    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -c $6
+
+    # (2) To run UniFi Miner in LLD-JSON output mode
     UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery
 
-    # (2) For queries processing using an object's ID
+    # (3) For queries processing using an object's ID
     UserParameter=unifi.state.id[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -i $3 -k $4 -a $5
 
-    # (3) For queries processing using an device's MAC
+    # (4) For queries processing using an device's MAC
     UserParameter=unifi.state.mac[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -m $3 -k $4 -a $5
 
-    # (4) For taking data of the metrics within a particular site
+    # (5) For taking data of the metrics within a particular site
     # Note that in a data group is intended to include not the object type _site_ only, but other.
     UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -k $3 -a $4
 
@@ -359,19 +393,22 @@ Afterwards restart the Zabbix agent and check the UniFi Miner work: `zabbix_agen
 
 On success, create on the Zabbix-server data items with the keys like following:
 
-(1) For LLD rules, receiving in response a list of all access points UniFi (UAP) from all sites.
+(1) Which is located in the [UniFi Proxy](https://github.com/zbx-sadman/unifi_proxy) template .
+_unifi.proxy[...]_
+
+(2) For LLD rules, receiving in response a list of all access points UniFi (UAP) from all sites.
 _unifi.discovery[,uap]_
 
-(1) The same but for the _TokioOffice_ site .
+(2) The same but for the _TokioOffice_ site .
 _unifi.discovery[TokioOffice,uap]_
 
-(2) For the LLD's data item prototype, that get 'adopted' status of certain UAP.
+(3) For the LLD's data item prototype, that get 'adopted' status of certain UAP.
 unifi.state[{#SITENAME},uap,{#ID},adopted,get]
 
-(3) For the LLD's data item prototype, that get number of clients at a given UAP, identified by MAC address.
+(4) For the LLD's data item prototype, that get number of clients at a given UAP, identified by MAC address.
 _unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get]_
 
-(4) For the LLD's data item prototype, that stores the number of active UAPs from the UniFi site _TokioOffice_. _unifi.site.state[TokioOffice,uap,state,sum]_
+(5) For the LLD's data item prototype, that stores the number of active UAPs from the UniFi site _TokioOffice_. _unifi.site.state[TokioOffice,uap,state,sum]_
 
 The macros used in LLD (_{#MACRO}_) can be found in output of _discovery_ group operations with desired object type.
 
@@ -428,3 +465,10 @@ Symptom: complex keys, which contains the filter causes data item going to UNSUP
 Possible reason: the Zabbix agent cannot process the key containing the characters'[', '&', ']' and etc.
 
 Fix: use the _UnsafeUserParameters=1_ directive in the Zabbix-agent configuration file.
+
+### Incorrect work with multiple sites configuration
+Symptom: Result of Miner's work do not contain data from one, several, or all sites, except for 'default'.
+
+Possible cause: Miner uses a specially created account to access the controller. This account does not have access to sites whose data are not included in the result of work.
+
+Fix: create the account with the same password in all sites of the controller or use an account that is created by default.
