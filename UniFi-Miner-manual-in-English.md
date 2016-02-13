@@ -6,6 +6,7 @@
 * System requirements
 * Installation and setting up
 * Command line options
+* Filters
 * Tool using
   - Examples of requests
 * Integration with system monitoring
@@ -125,14 +126,10 @@ I recommend the mandatory use this method of addressing with site, which contain
 
 Key of metrics or setting that you need to get.
 
-Is the name of JSON- or virtual key. Virtual keys are composite keys - structure, consisting of the nested JSON-object's name and subkey. 
-So, for example, a composite key _stat.tx_dropped_, means that the requested metric associated with JSON-key _tx_dropped_, located in a nested JSON-object _stat_.
+Is the name of JSON-, composite or virtual key. Composite keys is structure, that describe path to JSON-key via JSON-subtree. 
+So, for example, a composite key _stat.tx\_dropped_, means that the requested metric associated with JSON-key _tx\_dropped_, located in a nested JSON-object _stat_.
 
-The composite key can also include a filter expression. This is necessary for addressing an elements of JSON-array, which haven't mnemonic names. 
-For example, the filter may be used to obtain values from a table _port_table_, which contains the operational data of physical UniFi Switch (USW) switch. 
-The filter expression must be enclosed in square brackets and contain one or more conditions, connected with the logical operator sign. To the pair of "json-key" - "value" can be applied the sign = (equal) and _<>_ (inequality, can be used since version 1.1.0). Valid Boolean operators: & (AND operation), | (OR operation, can be used since version 1.1.0). Simultaneous use of different logical operators in a filter expression is not supported.
-
-So, as an expression of the filter may contain whitespace, colon and other non-letter characters, I recommend to quote a composite key containing the filter.
+The composite key can also include a filter expression. This is necessary for addressing an elements of JSON-array, which haven't mnemonic names. For example, the filter may be used to obtain values from a table _port\_table_, which contains the operational data of physical UniFi Switch (USW) switch. More information about filters can be found in the "Filters" section.
 
 In addition, Perl-script supports the virtual key _items_num_. It is designed for a quick count of selected objects, for example - the number of devices of a certain type.
 
@@ -148,9 +145,9 @@ The group operation or action performed on the JSON-keys in the case that the li
 - get - to get the value of the metric which defined by the key (**-k**) contained in a single or a first suitable (filtered with some expression, for example) object.
 - count - to get the number of found JSON-keys (hence - JSON-objects) that correspond to the filter condition;
 - sum - calulation the amount of metrics belonging to different objects of the same type;
-- percount - calulation the percent оf the selected by filter JSON-keys of their total number;
-- persum - calulation the percent of the sum оf the selected by filter JSON-keys of their total sum;
-- avgsum - calulation the arithmetic mean of the sum selected JSON-keys.
+- pcount - calulation the percent оf the selected by filter JSON-keys of their total number;
+- psum - calulation the percent of the sum оf the selected by filter JSON-keys of their total sum;
+- amean - calulation the arithmetic mean of the sum selected JSON-keys.
 
 There is no doubt that some group operations duplicates the functionality of the monitoring system, but there are situations in which the calculation on the UniFi Miner side preferably used. 
 For example, delivery metrics values to Zabbix, generally not synchronized in a time. Metric _num_sta_ (number of clients) from one UAP to the moment of obtaining the metric's value of the second or third UAP may vary quite significantly. 
@@ -158,9 +155,9 @@ Thus, it would be impossible to use any Zabbix's group operation within the same
 So, in my opinion, it makes no sense to deliver metric values to the monitoring system and keep it only to sum or count: for example, the _authorized_ state of client, which connected to the access point, 
 if you need to check the growth of unauthorized connections (pending users) only.
 
-Due to the fact that certain metrics such as _adopted_, _isolated_, _is_guest_ etc. are have Boolean nature, the result of _count_ the number of objects (hence - JSON-keys) in a some state 
+Due to the fact that certain metrics such as _adopted_, _isolated_, _is\_guest_ etc. are have Boolean nature, the result of _count_ the number of objects (hence - JSON-keys) in a some state 
 that reflected by the coincides metric value, will be equal to the result of _sum_ of such metrics. In some cases, replacing _count_ to the _sum_ will decrease an runtime.
-For example, the calculation of the amount of metric _vap_table.is_guest_ will be produced faster than counting metrics _vap_table.[is_guest=1].essid_ by eliminating the stage of the filter matching.
+For example, the calculation of the amount of metric _vap\_table.is\_guest_ will be produced faster than counting metrics _vap\_table.[is\_guest=1].essid_ by eliminating the stage of the filter matching.
 
 #####-l [ _https://127.0.0.1:8443_ ]
 
@@ -215,11 +212,11 @@ A verbosity of a report is determined by the debug level: 0 - no, 3 - the most d
 
 Substitute value JSON::null.
 
-The values​of some metrics may be take the _null_ value (eg, _ng_ast_txto_ of UAP object, which expected as numeric value). 
-However, the same value returns by the script if the given key is not present or point to nested object. And the result of query processing looks like a blank line.
+The values ​of some metrics may be take the _null_ value (eg, _ng_ast_txto_ of UAP object, which expected as numeric value). Or, the same occurs when filter's selecting result have not any value, but the lack of value on the Zabbix's graph will look incorrectly. However, the same value returns by the script if the given key is not present or point to nested object. And the result of query processing looks like a blank line.
 
 In case of use Miner in conjunction with Zabbix, it causes a switching of "digital type" data items to the UNSUPPORTED state. 
-If you are not satisfied with this behavior, as a workaround you can use the **-n** option and replace the _null_ (empty string) to _0_ or other convenient number.
+If you are not satisfied with this behavior, as a workaround you can use the **-n** option and replace the _null_ (empty string) to _0_ or other convenient number. For example, when no data of environment's radio noise level was found, will be better to return the value -100.
+
 But keep in mind that thoughtless use of this option will lead to disguise the real problems and obscure the UniFi Miner output.
 
 #####-c [60]
@@ -236,6 +233,26 @@ In my opinion - the "age" shall not be less than the minimum time of updating da
 
 This parameter can be set directly in the Perl-script code in _cachemaxage_ variable.
 
+## Filters 
+During the query with the Miner, you may need to use aggregate functions to some metrics of the specified objects. For example - to the UAPs, operating only in the NG mode or to users, with the signal level less than 20dBm.
+
+Filters should be used to select a number of the objects. The filter is a part of the composite key. Its must be enclosed in square brackets. The filter can contain one or more expressions. Several expressions should be joined by the logical operator sign:
+- & (AND operation);
+- | (OR оperation, used with Miner version 1.1.0 or later).
+
+**Attention!** Different logical operators can not be used simultaneous in one filter expression.
+
+The filter expression must be written as "JSON-key**condition**value." The condition is defined by characters:
+
+- = - equality;
+- <> - inequality (applies to version 1.1.0 and up);
+- <,>, <=,> = - Less, greater, less or equal, greater or equal (applies to version 1.3.0 and higher).
+
+**Attention!** Whitespaces on the left and the right of condition sign to be regarded as part of the JSON-key and value, respectively.
+
+So, as an expression of the filter may contain whitespace, colon and other non-letter characters, I recommend to quote a composite key containing the filter.
+
+Examples of filters using can be seen in the section "Tool using".
 
 ##Tool using
 It is important to know that the UniFi controller uses JSON for data exchange with external programs. This will help to understand the principle of making queries with UniFi Miner.
@@ -276,7 +293,7 @@ Getting the number of active UAP on all controller's sites
 
 The percentage of active UAP of the total on all of the controller's sites
 
-    ./unifi_miner.pl -a percount -o uap -k "[state=1].state"
+    ./unifi_miner.pl -a pcount -o uap -k "[state=1].state"
 
 Getting the number of UAP on 'zc6h0sgv' site, that have _adopted_ state is true
 
@@ -336,15 +353,15 @@ Get the number of bytes received collectively virtual access points operating in
 
 The percentage of active users connected using any other devices other than Apple's devices
 
-    ./unifi_miner.pl -a percount -o user -s zc6h0sgv -k "[oui<>Apple].oui"
+    ./unifi_miner.pl -a pcount -o user -s zc6h0sgv -k "[oui<>Apple].oui"
 
 Percentage of ever users connect using Apple's or Samsung's devices
 
-    ./unifi_miner.pl -a percount -o alluser -s zc6h0sgv -k "[oui=Apple|oui=SamsungE]"
+    ./unifi_miner.pl -a pcount -o alluser -s zc6h0sgv -k "[oui=Apple|oui=SamsungE]"
 
 The average noise level for active clients registered in the access point with the specified MAC-address
 
-    ./unifi_miner.pl -a avgsum -o user -s zc6h0sgv -k "[ap_mac=00:27:22:d8:33:23].noise"
+    ./unifi_miner.pl -a amean -o user -s zc6h0sgv -k "[ap_mac=00:27:22:d8:33:23].noise"
 
 UniFI Controller software Version
 
@@ -373,7 +390,7 @@ I see the easiest and safest way of interaction with the expansion functionality
 In this case, you must form a line similar to the following:
 
     # (1) To run UniFi Miner in compatibility mode for the UniFi Proxy template using
-    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -c $6
+    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -n $6 -c$7
 
     # (2) To run UniFi Miner in LLD-JSON output mode
     UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery
@@ -399,8 +416,8 @@ _unifi.proxy[...]_
 (2) For LLD rules, receiving in response a list of all access points UniFi (UAP) from all sites.
 _unifi.discovery[,uap]_
 
-(2) The same but for the _TokioOffice_ site .
-_unifi.discovery[TokioOffice,uap]_
+(2) The same but for the _zc6h0sgv_ site .
+_unifi.discovery[zc6h0sgv,uap]_
 
 (3) For the LLD's data item prototype, that get 'adopted' status of certain UAP.
 unifi.state[{#SITENAME},uap,{#ID},adopted,get]
@@ -408,7 +425,7 @@ unifi.state[{#SITENAME},uap,{#ID},adopted,get]
 (4) For the LLD's data item prototype, that get number of clients at a given UAP, identified by MAC address.
 _unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get]_
 
-(5) For the LLD's data item prototype, that stores the number of active UAPs from the UniFi site _TokioOffice_. _unifi.site.state[TokioOffice,uap,state,sum]_
+(5) For the LLD's data item prototype, that stores the number of active UAPs from the UniFi site _zc6h0sgv_. _unifi.site.state[zc6h0sgv,uap,state,sum]_
 
 The macros used in LLD (_{#MACRO}_) can be found in output of _discovery_ group operations with desired object type.
 
