@@ -13,6 +13,7 @@
   - Zabbix
 * Tips
   - UniFi Miner acceleration 
+  - Getting the data synchronized in time
 * Troubleshooting
   - Connection to the UniFi controller refused 
   - Error _SSL23_GET_SERVER_HELLO:unknown protocol_ caused
@@ -440,6 +441,24 @@ If your host or template in Zabbix contains a large number of data items, callin
 2. More difficult is to disable unused modules in Perl scripts, which reduce the initialization time. These can be considered: 'Data::Dumper' module (and u you will not be able to use the debugging, using the option **-d**), 'strict' and 'warnings' pragma. Just disable its with '#' symbol in the beginning _unifi_miner.pl_.
 
 3. The most effective way is using [Persistent Perl](https://metacpan.org/pod/PPerl). Its can be installed from CPAN: `cpan PPerl` or from the system repository: `aptitude install pperl`. Then you should replace _perl_ to _pperl_ into shebang at the first line of a Perl script. However, this method is really difficult - most likely you will encounter problems using this utility. How to solve some of them described in "Troubleshooting" section.
+
+###Getting the data synchronized in time
+Using the tool which get only one value per run, for the situation analysis, that requiring a comparison of several parameters related to the risk of obtaining information for different periods of time, which could lead to misleading conclusions.
+
+Miner avoids this situation due received data is cached. To use this feature, you can apply consistent requests:
+
+    #!/bin/bash
+    # Query that update UniFi devices cache  - relevance of cache 1 sec
+    NA_TX_DROPPED = `./unifi_miner.pl -a get -o uap -s zc6h0sgv -k stat.na-tx_dropped -i 5523fe519932508ffaf3b404 -с 1`
+    # Queries that uses updated cache - relevance of cache 60 seconds
+    NG_TX_DROPPED = `./unifi_miner.pl -a get -o uap -s zc6h0sgv -k stat.ng-tx_dropped -i 5523fe519932508ffaf3b404 -с 60`
+    NA_NUM_STA = `./unifi_miner.pl -a get -o uap -s zc6h0sgv -k na-num_sta -i 5523fe519932508ffaf3b404 -с 60`
+    NG_NUM_STA = `./unifi_miner.pl -a get -o uap -s zc6h0sgv -k ng-num_sta -i 5523fe519932508ffaf3b404 -с 60`
+    CCQ = `./unifi_miner.pl -a amean -o uap -s zc6h0sgv -k vap_table.ccq -i 5523fe519932508ffaf3b404 -с 60`
+    # Pushing values in the database
+    rrdtool update stat_uap_01.rrd N:${NA_TX_DROPPED}:${NG_TX_DROPPED}:${NA_NUM_STA}:${NG_NUM_STA}:${CCQ}
+
+Of course, you should be sure that all requests are met for 60 seconds.
 
 ##Troubleshooting
 ###Connection to the UniFi controller refused 
