@@ -392,7 +392,7 @@ I see the easiest and safest way of interaction with the expansion functionality
 In this case, you must form a line similar to the following:
 
     # (1) To run UniFi Miner in compatibility mode for the UniFi Proxy template using
-    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -n $6 -c$7
+    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -n $6 -c $7
 
     # (2) To run UniFi Miner in LLD-JSON output mode
     UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery
