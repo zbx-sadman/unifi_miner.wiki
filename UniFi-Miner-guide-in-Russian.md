@@ -338,7 +338,7 @@ Zabbix использует несколько вариантов взаимод
 Самым простым и безопасным мне видится способ с расширением функциональности Zabbix-агента установленного на сервере, обслуживающем контроллер UniFi. В этом случае необходимо включить в конфигурационный файл Zabbix-агента или вынести в отдельный, подключив его при помощи директивы _Inclide=_:
 
     # (1) Для использования UniFi Miner в режиме совместимости с шаблоном UniFi Proxy
-    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -n $6 -c $7
+    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a "$1" -o "$2" -s "$3" -k "$4" -i "$5" -n "$6" -c "$7"
 
 Затем следует перезапустить Zabbix агент и проверить корректность работы UniFi Miner: `zabbix_agentd -t unifi.discovery[discovery,wlan]`. 
 
