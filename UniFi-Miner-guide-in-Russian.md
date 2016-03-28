@@ -335,44 +335,12 @@ Zabbix использует несколько вариантов взаимод
 - При помощи [внешних проверок](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/external);
 - Используя в элементе данных ключ [system.run](https://www.zabbix.com/documentation/2.2/ru/manual/config/items/itemtypes/zabbix_agent).
 
-Самым простым и безопасным мне видится способ с расширением функциональности Zabbix-агента установленного на сервере, обслуживающем контроллер UniFi. В этом случае необходимо сформировать строки, аналогичные нижеприведенным:
+Самым простым и безопасным мне видится способ с расширением функциональности Zabbix-агента установленного на сервере, обслуживающем контроллер UniFi. В этом случае необходимо включить в конфигурационный файл Zabbix-агента или вынести в отдельный, подключив его при помощи директивы _Inclide=_:
 
     # (1) Для использования UniFi Miner в режиме совместимости с шаблоном UniFi Proxy
     UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -n $6 -c $7
 
-    # (2) Для выполнения UniFi Miner в режиме формирования LLD-JSON  
-    UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery
-
-    # (3) Для выполнения запросов с использованием ID объекта  
-    UserParameter=unifi.state.id[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -i $3 -k "$4" -a $5
-
-    # (4) Для выполнения запросов с использованием MAC объекта  
-    UserParameter=unifi.state.mac[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -m $3 -k $4 -a $5
-
-    # (5) Для получения информации о метриках определенного сайта. 
-    # Обратите внимание на то, что в данную группу элементов данных предполагается включение не только объект типа _site_, но и иных.    
-    UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -k $3 -a $4
-
-
-Эти строки можно включить в конфигурационный файл Zabbix-агента или вынести в отдельный, подключив его при помощи директивы _Inclide=_. Затем следует перезапустить Zabbix агента и проверить корректность работы UniFi Miner: `zabbix_agentd -t unifi.discovery[wlan]`. В случае успеха для обращения к созданным UserParameter, можно использовать элементы данных Zabbix с ключами:
-
-(1) Которые находятся в шаблоне к [UniFi Proxy](https://github.com/zbx-sadman/unifi_proxy).
-_unifi.proxy[...]_
-
-(2) Для правила LLD, получающего в ответ перечень всех точек доступа UniFi (UAP) из всех сайтах.   
-_unifi.discovery[,uap]_
-
-(2) То же самое, но для сайта TokioOffice.
-_unifi.discovery[TokioOffice,uap]_
-
-(3) Для прототипа элемента данных LLD, получающего состояние ключа _adopted_ отдельной UAP.
-_unifi.state[{#SITENAME},uap,{#ID},adopted,get]_
-
-(4) для прототипа элемента данных LLD, получающего текущее количество клиентов на заданной UAP, идентифицируемой по MAC-адресу.
-_unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get]_
-
-(5) Для элемента данных, в котором хранится количество активных UAP из сайта TokioOffice.
-_unifi.site.state[TokioOffice,uap,state,sum]_
+Затем следует перезапустить Zabbix агент и проверить корректность работы UniFi Miner: `zabbix_agentd -t unifi.discovery[discovery,wlan]`. 
 
 Макросы, применяемые в LLD (_{#MACRO}_) можно увидеть в результате выполнения групповой операции _discovery_ над интересующим вас типом объекта.
 
