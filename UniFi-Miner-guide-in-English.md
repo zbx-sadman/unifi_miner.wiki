@@ -28,12 +28,15 @@ UniFi Miner - is a small tool written in Perl, which helps deliver to the monito
 The practical result of the interaction of UniFi Miner and Zabbix is ​​a graph like shown below.
 
 The number of clients served by the access points (UAP) 
+
 ![Zabbix: connected clients](http://community.ubnt.com/t5/image/serverpage/image-id/53219iB1CA79D24EFB2BEB/image-size/original)
 
 Traffic on the wireless network 
+
 ![Zabbix: wireless traffic](http://community.ubnt.com/t5/image/serverpage/image-id/53220i560F367ED5A3F002/image-size/original)
 
 The number of wireless access points within the site of a particular condition 
+
 ![Zabbix: UAPs number](http://community.ubnt.com/t5/image/serverpage/image-id/53221i96063A4C5769E904/image-size/original)
 
 ##System requirements
@@ -389,45 +392,12 @@ Zabbix uses several ways to interact with the user programs:
 - Using the data item's key [system.run](https://www.zabbix.com/documentation/2.2/en/manual/config/items/itemtypes/zabbix_agent).
 
 I see the easiest and safest way of interaction with the expansion functionality of Zabbix agent that installed on the server, where UniFi controller hosted.
-In this case, you must form a line similar to the following:
+In this case, you must include into a Zabbix-agent's configuration file or write to separate file and connecting it with _Inclide=_ directive the following:
 
     # (1) To run UniFi Miner in compatibility mode for the UniFi Proxy template using
-    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a $1 -o $2 -s $3 -k "$4" -i $5 -n $6 -c $7
+    UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a "$1" -o "$2" -s "$3" -k "$4" -i "$5" -n "$6" -c "$7"
 
-    # (2) To run UniFi Miner in LLD-JSON output mode
-    UserParameter=unifi.discovery[*],/usr/local/bin/zabbix/unifi_miner.pl -s $2 -o $1 -a discovery
-
-    # (3) For queries processing using an object's ID
-    UserParameter=unifi.state.id[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -i $3 -k $4 -a $5
-
-    # (4) For queries processing using an device's MAC
-    UserParameter=unifi.state.mac[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -m $3 -k $4 -a $5
-
-    # (5) For taking data of the metrics within a particular site
-    # Note that in a data group is intended to include not the object type _site_ only, but other.
-    UserParameter=unifi.site.state[*],/usr/local/bin/zabbix/unifi_miner.pl -s $1 -o $2 -k $3 -a $4
-
-These lines can be included into a Zabbix-agent's configuration file or make a separate and connecting it with _Inclide=_ directive. 
-Afterwards restart the Zabbix agent and check the UniFi Miner work: `zabbix_agentd -t unifi.discovery[wlan]`. 
-
-On success, create on the Zabbix-server data items with the keys like following:
-
-(1) Which is located in the [UniFi Proxy](https://github.com/zbx-sadman/unifi_proxy) template .
-_unifi.proxy[...]_
-
-(2) For LLD rules, receiving in response a list of all access points UniFi (UAP) from all sites.
-_unifi.discovery[,uap]_
-
-(2) The same but for the _zc6h0sgv_ site .
-_unifi.discovery[zc6h0sgv,uap]_
-
-(3) For the LLD's data item prototype, that get 'adopted' status of certain UAP.
-unifi.state[{#SITENAME},uap,{#ID},adopted,get]
-
-(4) For the LLD's data item prototype, that get number of clients at a given UAP, identified by MAC address.
-_unifi.state.mac[{#SITENAME},uap,{#MAC},num_sta,get]_
-
-(5) For the LLD's data item prototype, that stores the number of active UAPs from the UniFi site _zc6h0sgv_. _unifi.site.state[zc6h0sgv,uap,state,sum]_
+Afterwards restart the Zabbix agent and test the UniFi Miner work: `zabbix_agentd -t unifi.discovery[discovery,wlan]`. 
 
 The macros used in LLD (_{#MACRO}_) can be found in output of _discovery_ group operations with desired object type.
 
