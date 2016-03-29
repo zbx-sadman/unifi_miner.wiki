@@ -20,6 +20,7 @@
   - Problems that appear with PPerl using
   - Low-level discovering rule not running or new values into data items does not appear
   - Zabbix's data item going to UNSUPPORTED state
+  - Frequency of data revenues in Zabbix is disrupted, there are "gaps" in the charts, queue of Zabbix is grows
   - Incorrect work with multiple sites configuration
 
 ## Overview
@@ -431,14 +432,14 @@ Miner avoids this situation due received data is cached. To use this feature, yo
 Of course, you should be sure that all requests are met for 60 seconds.
 
 ##Troubleshooting
-###Connection to the UniFi controller refused 
+####Connection to the UniFi controller refused 
 Symptom: connection to the UniFi controller refused with a valid user credentials when Miner try to access the controller's API.
 
 Possible reason: incorrect version of the controller.
 
 Fix: check of **-v** option value or the contents of the variable _$globalConfig->{'unifiversion'}_ (you can use **-d 2** to view it).
 
-###Error _SSL23_GET_SERVER_HELLO:unknown protocol_ caused
+####Error _SSL23_GET_SERVER_HELLO:unknown protocol_ caused
 Symptom: connection to the UniFi controller with error code 500. Error string 'SSL routines:SSL23_GET_SERVER_HELLO:unknown protocol' on debug level 3 (**-d 3**) is showed
 
 Possible reason: LWP module is not supported option 'SSL_verify_mode' and use SSLv2/SSLv3 protocol to connection  UniFi controller, when TLSv1 expected.
@@ -448,7 +449,7 @@ Fix: uncomment following lines in the beginning of the UniFi Miner code:
     #use IO::Socket::SSL;
     #IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'tlsv1', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));
 
-###Problems that appear with PPerl using
+####Problems that appear with PPerl using
 Symptom: after replacing _perl_ shebang to _pperl_ in the UniFi Miner code, script does not run correctly, in the console output found an errors like 'Cannot open lock file'.
 
 Possible reason (1): In home directory of user, which used to run UniFi Miner (under Zabbix-agent or otherways) _.pperl_ directory is missing or rights not allow write to it. In earlier versions of PPerl there was the option **-T**, which was used to specify the working files location, but in modern (0.25) directory path hardcoded and cannot be changed.
@@ -459,21 +460,28 @@ Possible reason (2): no free space on the partition where PPerl worki files must
 
 Fix (2): free some space.
 
-###Low-level discovering rule not running or new values into data items does not appear
+####Low-level discovering rule not running or new values into data items does not appear
 Symptom: a Miner script fails with the error like '...unlink error' or 'Presumably no rights to unlink', which is showed in the Zabbix's web interface. The LLD rule fails with error "Value should be a JSON object".
 
 Possible reason: there was a single or multiple script runs under the account other (e.g. _root_), that of a limited user (e.g. _zabbix_) account. Causing the cache files were created and owned by non-regular user and cannot be deleted with limited user.
 
 Fix: Change group/owner of the cache files or delete them from _cachedir_. If u delete its, they will be recreated when UniFi Miner will be started. To speed up the fix process you can delete all the cache files.
 
-###Zabbix's data item going to UNSUPPORTED state
+####Zabbix's data item going to UNSUPPORTED state
 Symptom: complex keys, which contains the filter causes data item going to UNSUPPORTED state.
 
 Possible reason: the Zabbix agent cannot process the key containing the characters'[', '&', ']' and etc.
 
 Fix: use the _UnsafeUserParameters=1_ directive in the Zabbix-agent configuration file.
 
-### Incorrect work with multiple sites configuration
+####Frequency of data revenues in Zabbix is disrupted, there are "gaps" in the charts, queue of Zabbix is grows
+Symptom: lines on Zabbix's graphs have "gaps" or look like a rare reference points. On the "Latest data" page can be seen that the frequency of receipt of some Data Item's values does not match with the expected. Zabbix Queue shown delays in obtaining data from Zabbix-agent.
+
+Possible reason: Agent skips launch of checks that doing sequentially in the active mode (type of poller - _Zabbix agent (active)_) due of their large number, or slow host performance.
+
+Fix: Reduce the number of Data Items to be checked with the active mode or switch them to passive mode (type of poller - _Zabbix agent_) with simultaneous increasing the number of Zabbix server's poller (StartPollers). You can also upgrade to UniFi Proxy.
+
+####Incorrect work with multiple sites configuration
 Symptom: Result of Miner's work do not contain data from one, several, or all sites, except for 'default'.
 
 Possible cause: Miner uses a specially created account to access the controller. This account does not have access to sites whose data are not included in the result of work.
