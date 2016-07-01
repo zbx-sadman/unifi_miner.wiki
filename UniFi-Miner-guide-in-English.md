@@ -150,6 +150,8 @@ The group operation or action performed on the JSON-keys in the case that the li
 - _get_ - to get the value of the metric which defined by the key (**-k**) contained in a single or a first suitable (filtered with some expression, for example) object.
 - _count_ - to get the number of found JSON-keys (hence - JSON-objects) that correspond to the filter condition;
 - _sum_ - calulation the amount of metrics belonging to different objects of the same type;
+- _max_ - finding the maximum value among the results of selection; 
+- _min_ - finding the minimum value among the results of selection; 
 - _pcount_ - calulation the percent оf the selected by filter JSON-keys of their total number;
 - _psum_ - calulation the percent of the sum оf the selected by filter JSON-keys of their total sum;
 - _amean_ - calulation the arithmetic mean of the sum selected JSON-keys;
