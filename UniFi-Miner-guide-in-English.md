@@ -400,7 +400,7 @@ In this case, you must include into a Zabbix-agent's configuration file or write
     # (1) To run UniFi Miner in compatibility mode for the UniFi Proxy template using
     UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a "$1" -o "$2" -s "$3" -k "$4" -i "$5" -n "$6" -c "$7"
 
-Afterwards restart the Zabbix agent and test the UniFi Miner work: `zabbix_agentd -t unifi.discovery[discovery,wlan]`. 
+Afterwards restart the Zabbix agent and test the UniFi Miner work: `zabbix_agentd -t unifi.proxy[discovery,wlan]`. 
 
 The macros used in LLD (_{#MACRO}_) can be found in output of _discovery_ group operations with desired object type.
 
