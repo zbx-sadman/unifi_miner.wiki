@@ -9,7 +9,7 @@
 * Filters
 * Tool using
   - Examples of requests
-* Integration with system monitoring
+* Integration to monitoring system
   - Zabbix
 * Tips
   - UniFi Miner acceleration 
@@ -387,7 +387,7 @@ Phone number for VOIP-device associated with the specified by ID extension
 
     ./unifi_miner.pl -a get -o number -s zc6h0sgv -k "[extension_id=5698e7779932af54c74bad18].number"
 
-##Integration with monitoring system
+##Integration to monitoring system
 ###Zabbix
 Zabbix uses several ways to interact with the user programs:
 - Through extension of the of Zabbix-agent functionality with [UserParameter](https://www.zabbix.com/documentation/2.2/en/manual/config/items/userparameters) directive;
