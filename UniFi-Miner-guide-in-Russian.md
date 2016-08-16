@@ -344,7 +344,7 @@ Zabbix использует несколько вариантов взаимод
     # (1) Для использования UniFi Miner в режиме совместимости с шаблоном UniFi Proxy
     UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a "$1" -o "$2" -s "$3" -k "$4" -i "$5" -n "$6" -c "$7"
 
-Затем следует перезапустить Zabbix агент и проверить корректность работы UniFi Miner: `zabbix_agentd -t unifi.discovery[discovery,wlan]`. 
+Затем следует перезапустить Zabbix агент и проверить корректность работы UniFi Miner: `zabbix_agentd -t unifi.proxy[discovery,wlan]`. 
 
 Макросы, применяемые в LLD (_{#MACRO}_) можно увидеть в результате выполнения групповой операции _discovery_ над интересующим вас типом объекта.
 
