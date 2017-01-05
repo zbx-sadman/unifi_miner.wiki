@@ -43,8 +43,9 @@ The number of wireless access points within the site of a particular condition
 ##System requirements
 
 - OS Linux;
-- UniFi controller v2, v3, v4.
-Just as Perl is a cross-platform programming language, the UniFi Miner, theoretically, it can be adapted to work on a variety of operating systems. However, the ability to run software on OS different from the development environment - Debian Linux, has not been investigated. The main test procedure maded on UniFi controller v4. An additional, but less careful (because not used in production) - to v3. The code for the v2 is written with the assumption that it is close to v3, with some exceptions. Such as, for example, no sites supporting.
+- UniFi controller v2, v3, v4/v5.
+
+Just as Perl is a cross-platform programming language, the UniFi Miner, theoretically, it can be adapted to work on a variety of operating systems. However, the ability to run software on OS different from the development environment - Debian Linux, has not been investigated. The main test procedure maded on UniFi controller v4. An additional, but less careful (because not used in production) - to v3. The code for the v2 is written with the assumption that it is close to v3, with some exceptions. Such as, for example, no sites supporting. UniFi v5 API generally compatible to v4.
 
 #Installation and setup up.
 
@@ -206,7 +207,7 @@ The controller version: _v2_, _v3_, _v4._
 
 For successful processing of the query Miner must use the correct methods to obtain data from the UniFi controller. 
 This is achieved by specifying the right version of the controller with which to work. 
-However, if you do not plan to use UniFi Miner with controllers of different versions, much easier to define the _unifiversion_ variable in the Perl-script code.
+However, if you do not plan to use UniFi Miner with controllers of different versions, much easier to define the _unifiversion_ variable in the Perl-script code. The value _v4_ can be used as well for UniFi v5 controller due to the proximity of their API.
 
 #####-d [ _0_ ]
 
