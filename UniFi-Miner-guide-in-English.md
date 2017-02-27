@@ -471,7 +471,7 @@ Possible reason: there was a single or multiple script runs under the account ot
 Fix: Change group/owner of the cache files or delete them from _cachedir_. If u delete its, they will be recreated when UniFi Miner will be started. To speed up the fix process you can delete all the cache files.
 
 ####Zabbix's data item going to "Not supported" state
-Symptom: complex keys, which contains the filter causes data item going to UNSUPPORTED state.
+Symptom: complex keys, which contains the filter causes data item going to "Not supported" state.
 
 Possible reason: the Zabbix agent cannot process the key containing the characters'[', '&', ']' and etc.
 
