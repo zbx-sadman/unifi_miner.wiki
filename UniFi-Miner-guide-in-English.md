@@ -43,38 +43,31 @@ The number of wireless access points within the site of a particular condition
 ## System requirements
 
 - OS Linux;
-- UniFi controller v2, v3, v4/v5.
+- UniFi controller v2, v3, v4, v5.
 
-Just as Perl is a cross-platform programming language, the UniFi Miner, theoretically, it can be adapted to work on a variety of operating systems. However, the ability to run software on OS different from the development environment - Debian Linux, has not been investigated. The main test procedure maded on UniFi controller v4. An additional, but less careful (because not used in production) - to v3. The code for the v2 is written with the assumption that it is close to v3, with some exceptions. Such as, for example, no sites supporting. UniFi v5 API generally compatible to v4.
+Just as Perl is a cross-platform programming language, the UniFi Miner, theoretically, it can be adapted to work on a variety of operating systems. However, the ability to run software on OS different from the development environment - Debian Linux, has not been investigated. The main test procedure maded on UniFi controller v5. An additional, but less careful (because not used in production) - on v3 & v4. The code for the v2 is written with the assumption that it is close to v3, with some exceptions. Such as, for example, no sites supporting. 
 
 # Installation and setup up.
 
 Installation of UniFi Miner is not so complex. To done with it, you must:
 
 1. Get the software from the site GitHub: `git clone https://github.com/zbx-sadman/unifi_miner`;
-2. Install necessary Perl modules. You can use Perl tools - `cpan JSON::XS LWP IO::Socket::SSL Data::Dumper Time::HiRes`, or the package manager of your operating system - `aptitude install libjson-xs-perl libwww-perl libio-socket-ssl-perl libdata-dumper-simple-perl libtime-hires-perl`;
+2. Install necessary Perl modules. You can use Perl tools - `cpan JSON JSON::XS LWP IO::Socket::SSL Data::Dumper Time::HiRes`, or the package manager of your operating system - `aptitude install libjson-perl libjson-xs-perl libwww-perl libio-socket-ssl-perl libdata-dumper-simple-perl libtime-hires-perl`;
 3. Make Perl-script executable: `chmod 0755 unifi_miner/unifi_miner.pl`
 
-At this stage, UniFi Miner is ready to work, but it is worth spending a little more time and make some changes in the Perl-script to setting up for your operating system and the UniFi controller. 
-Most of the parameters needed to obtain correct results, can be defined via command line options that will be described in detail below. 
-However, some important settings can be maded only by editing of the source code. Be very careful when carrying out this operation - do not remove the quotation marks, commas and other characters 
-that you may not seem very nice and unnecessary. If you understand what is written in the comments to code - do not hesitate to read them.
+At this stage, UniFi Miner is ready to work, but it is worth spending a little more time and make some changes in the Perl-script to setting up for your operating system and the UniFi controller. Most of the parameters needed to obtain correct results, can be defined via command line options that will be described in detail below. However, some important settings can be maded only by editing of the source code. Be very careful when carrying out this operation - do not remove the quotation marks, commas and other characters that you may not seem very nice and unnecessary. If you understand what is written in the comments to code - do not hesitate to read them.
 
 So, take advantage of the simplest text editor in your OS, so as not to make a PDF document or a HTML-page from the Perl-script.
 
-Perhaps the only one mandatory thing that will need to be done - to make sure that the directory specified in the variable _cachedir_ really exists. 
-Without it, Miner can't work, as uses fast file cache instead of the slow HTTPS query to UniFi controller every time you will need to know anything about his condition. 
-If your system is havent directory specified in this variable, you can specify any existing. 
-It is necessary to take into account that it should be available for reading / writing with user credentials, which used to run UniFi Miner (for example, the _zabbix_ user). 
-To achieve maximum efficiency in the use of the cache, it must be placed on the RAM-disk. In this case, a instance of UniFi Miner, found outdated information (see **-c** option description), will very fast replace their with newly obtained, and if the OS is placed on the SSD drive - extend its lifetime. In Linux, you can find these partitions by keyword _tmpfs_ in the output of `df` command. They can be _/run/shm_, _/dev/shm_ and so on.
+Perhaps the only one mandatory thing that will need to be done - to make sure that the directory specified in the variable _cachedir_ really exists. Without it, Miner can't work, as uses fast file cache instead of the slow HTTPS query to UniFi controller every time you will need to know anything about his condition. If your system is havent directory specified in this variable, you can specify any existing. It is necessary to take into account that it should be available for reading / writing with user credentials, which used to run UniFi Miner (for example, the _zabbix_ user). To achieve maximum efficiency in the use of the cache, it must be placed on the RAM-disk. In this case, a instance of UniFi Miner, found outdated information (see **-c** option description), will very fast replace their with newly obtained, and if the OS is placed on the SSD drive - extend its lifetime. In Linux, you can find these partitions by keyword _tmpfs_ in the output of `df` command. They can be _/run/shm_, _/dev/shm_ and so on.
 
 Also, you should pay attention to the variables _cachemaxage_ (see **-c** option description), _unifilocation_ (*-l* option), _unifiuser_ и _unifipass_ (**-u** и **-p** respectively), _unifiversion_ (**-v**), and _sitename_ (**-s**) if your controller have no more than one UniFi site. Setting up these script's variables will allow you to reduce the number of command-line options used for requests to the UniFi controller. This will give you focus on solving a specific problem, but not keyboard typing training.
 
+As exist possible that for some OS installation the JSON::XS package can be not available, so, starting with v1.3.5, a JSON package is used, which allows you to specify [the desired \(available\) backend](https://metacpan.org/pod/JSON#CHOOSING-BACKEND).
+
 ## Command Line Options
 
-Almost any launch of UniFi Miner, you will use some command line options. Note that the values​of all options entered in lowercase. 
-Reducing testing and case conversion function made Miner little faster - and it is at this point is very important. 
-In the description of the options you will see references to the format JSON. Explaining this fact will be given in section "Tool using".
+Almost any launch of UniFi Miner, you will use some command line options. Note that the values​of all options entered in lowercase. Reducing testing and case conversion function made Miner little faster - and it is at this point is very important. In the description of the options you will see references to the format JSON. Explaining this fact will be given in section "Tool using".
 
 Thus, the format of the command line interface is: 
 
@@ -87,21 +80,24 @@ Type the explored object.
 
 In most cases - its the value of JSON-key _type_, contained in data for object/device, connected to UniFi controller. That types currently supported:
 
-- _site_ - UniFi site. Type actual for v3 and v4 controllers;
-- _wlan_ - wireless network (configuration of it), considered as part of some site (for v3, v4 controllers ) or not (v2);
+- _site_ - UniFi site. Type actual for v3, v4, v5 controllers;
+- _wlan_ - wireless network (configuration of it), considered as part of some site (for v3, v4, v5 controllers ) or not (v2);
 - _uap_ - UniFi Access Point (wireless access point), considered as part of some site or not;
-- _usw_ - UniFi Switch (Switch UniFi);
-- _usg_ - UniFi Security Gateway. I haven't any additional information about this device. Data for this object is processed on the general rules, which be applied to other objects;
+- _usw_ - UniFi Switch;
+- _ugw_ - UniFi Security Gateway (UniFi router);
 - _uph_ - UniFi Phone (UVP).
 - _extension_ - registred VOIP-device information;
 - _number_ - phone number that mapped to VOIP-device information;
 - _alluser_ - the user, which listed in the controller's archive (ever connect through any supported by controller device);
 - _user_ - the online user connected through any supported by controller device;
-- _health_ - the current state of UniFi Controller module (see. Dashboard page on v4);
+- _voucher_ - the voucher (see Controller's "Voucher Manager" feature);
+- _dpi_ - information from the DPI tab that appeared in the v5 release;
+- _sitedpi_ - information from the DPI tab in the modified API v5.6;
+- _health_ - the current state of UniFi Controller module (see. Dashboard page on v4/v5);
 - _sysinfo_ - an object, that contains certain information about the controller;
-- _setting_ - object associated with the configuration repository (see tab Settings -> Site );
-- _network_ - defined on the controller network area (see Settings -.> Networks)
-- _usergroup_ - user group (see Settings -> User Groups);
+- _setting_ - object associated with the configuration repository (see tab Settings > Site );
+- _network_ - defined on the controller network area (see Settings > Networks)
+- _usergroup_ - user group (see Settings > User Groups);
 
 Also, due to the fact that Miner version 1.1.0 and higher able to constructing LLD-JSON with custom JSON subtree, virtual objects types can be created by the user. These types are used to LLD-JSON form and their list can be added independently, by editing the perl script's source code. For example, that specially designed types can be used:
 - _uap_vap_table_ - list of virtual access points of certain UAP;
@@ -113,8 +109,7 @@ Note that the object _wlan_ almost always exists on the controller, allowing you
 
 Internal ID of the explored object.
 
-As a rule - this value of JSON-key _\_id_. It's generated by the controller itself and did not seem to correlate with any data of the connected device. 
-The specific device ID contained in LLD-JSON output when _discovery_ group operation will be performing. Also its can be found in the request process console output at a high level debugging (**-d 3**).
+As a rule - this value of JSON-key _\_id_. It's generated by the controller itself and did not seem to correlate with any data of the connected device. The specific device ID contained in LLD-JSON output when _discovery_ group operation will be performing. Also its can be found in the request process console output at a high level debugging (**-d 3**).
 
 However, since version 1.1.0 Miner allows you to specify MAC-address of the UniFi network device with **-i** option. At the same time using of the **-m** option is not necessary, although it continues to be supported. 
 
@@ -122,9 +117,7 @@ However, since version 1.1.0 Miner allows you to specify MAC-address of the UniF
 
 MAC-address of the UniFi network device.
 
-The value of JSON-key _mac_. The option is valid only when used with the v4 controller and give acceleration for obtaining information about network device.
-In _mac_ option using case, data search will be maded by the controller, but not slow Perl-script.
-I recommend the mandatory use this method of addressing with site, which contained a large number UniFi devices. When using the **-m**, **-i** option is not required.
+The value of JSON-key _mac_. The option is valid only when used with the v4 controller and give acceleration for obtaining information about network device. In _mac_ option using case, data search will be maded by the controller, but not slow Perl-script. I recommend the mandatory use this method of addressing with site, which contained a large number UniFi devices. When using the **-m**, **-i** option is not required.
 
 **Attention!** In a future release of UniFi Miner support this parameter is discontinued. Instead, use **-i**.
 
@@ -132,8 +125,7 @@ I recommend the mandatory use this method of addressing with site, which contain
 
 Key of metrics or setting that you need to get.
 
-Is the name of JSON-, composite or virtual key. Composite keys is structure, that describe path to JSON-key via JSON-subtree. 
-So, for example, a composite key _stat.tx\_dropped_, means that the requested metric associated with JSON-key _tx\_dropped_, located in a nested JSON-object _stat_.
+Is the name of JSON-, composite or virtual key. Composite keys is structure, that describe path to JSON-key via JSON-subtree. So, for example, a composite key _stat.tx\_dropped_, means that the requested metric associated with JSON-key _tx\_dropped_, located in a nested JSON-object _stat_.
 
 The composite key can also include a filter expression. This is necessary for addressing an elements of JSON-array, which haven't mnemonic names. For example, the filter may be used to obtain values from a table _port\_table_, which contains the operational data of physical UniFi Switch (USW) switch. More information about filters can be found in the "Filters" section.
 
@@ -160,27 +152,22 @@ The group operation or action performed on the JSON-keys in the case that the li
 
 There is no doubt that some group operations duplicates the functionality of the monitoring system, but there are situations in which the calculation on the UniFi Miner side preferably used. 
 For example, delivery metrics values to Zabbix, generally not synchronized in a time. Metric _num_sta_ (number of clients) from one UAP to the moment of obtaining the metric's value of the second or third UAP may vary quite significantly. 
-Thus, it would be impossible to use any Zabbix's group operation within the same time period and to get the result, which reflecting reality. 
-So, in my opinion, it makes no sense to deliver metric values to the monitoring system and keep it only to sum or count: for example, the _authorized_ state of client, which connected to the access point, 
-if you need to check the growth of unauthorized connections (pending users) only.
+Thus, it would be impossible to use any Zabbix's group operation within the same time period and to get the result, which reflecting reality. So, in my opinion, it makes no sense to deliver metric values to the monitoring system and keep it only to sum or count: for example, the _authorized_ state of client, which connected to the access point, if you need to check the growth of unauthorized connections (pending users) only.
 
-Due to the fact that certain metrics such as _adopted_, _isolated_, _is\_guest_ etc. are have Boolean nature, the result of _count_ the number of objects (hence - JSON-keys) in a some state 
-that reflected by the coincides metric value, will be equal to the result of _sum_ of such metrics. In some cases, replacing _count_ to the _sum_ will decrease an runtime.
+Due to the fact that certain metrics such as _adopted_, _isolated_, _is\_guest_ etc. are have Boolean nature, the result of _count_ the number of objects (hence - JSON-keys) in a some state that reflected by the coincides metric value, will be equal to the result of _sum_ of such metrics. In some cases, replacing _count_ to the _sum_ will decrease an runtime.
 For example, the calculation of the amount of metric _vap\_table.is\_guest_ will be produced faster than counting metrics _vap\_table.[is\_guest=1].essid_ by eliminating the stage of the filter matching.
 
 ##### -l [ _https://127.0.0.1:8443_ ]
 
 Controller interface location.
 
-Despite the fact that by using the **-l** option you can specify the location of the controller interface other than localhost, in my opinion more productive to use UniFi Miner on the same host, 
-where is UniFi controller placed. The benefits of this will occur on systems that serve a significant number of devices or interrogated throught the public or other slow or highly loaded network.
-In this case taking big JSON-response from the controller within the same host will be much faster.
+Despite the fact that by using the **-l** option you can specify the location of the controller interface other than localhost, in my opinion more productive to use UniFi Miner on the same host, where is UniFi controller placed. The benefits of this will occur on systems that serve a significant number of devices or interrogated throught the public or other slow or highly loaded network. In this case taking big JSON-response from the controller within the same host will be much faster.
 
 ##### -s []
 
 The name of the site, to which explored object or UniFi device is adopted.
 
-Option actual for v3, v4 controllers only. Since v1.1.0, if there is no name, Miner will make a request a list of all existing sites on the controller and consistently apply them to a given group operation. The result will be summarized.
+Option actual for v3, v4, v5 controllers only. Since v1.1.0, if there is no name, Miner will make a request a list of all existing sites on the controller and consistently apply them to a given group operation. The result will be summarized.
 
 **Attention!** Note the UniFi Controller v4 feature: site name that you see in the web-interface, is its description. Its real name, which is required to specify in this parameter, located in the url bar - _https://unifi:8443/manage/s/the-sitename/dashboard_. Thus, for the site 'Tokio Office' name, which should be used in UniFi Miner command line, may be, for example, 'zc6h0sgv'.
 
@@ -190,9 +177,7 @@ Name of the account used to access the controller's API.
 
 This account must already exist and activated on the UniFi controller at the time of run UniFi Miner. Ie its should be able to log in to https://<unifi:8443>.
 
-Of course, you can use for access to the API username and password of _admin_ account, created during the initial setup of the controller, but you need to bear in mind that user credentials used to 
-access via SSH protocol to the physical UniFi devices and their publication may cause some trouble. Therefore, in the case of integration the UniFi Miner with monitoring system looks reasonable to 
-use an another UniFi user account. Additional protection can give specifying the account name and password directly in the script through the variables _unifiuser_ and _unifipass_ - in this case they
+Of course, you can use for access to the API username and password of _admin_ account, created during the initial setup of the controller, but you need to bear in mind that user credentials used to access via SSH protocol to the physical UniFi devices and their publication may cause some trouble. Therefore, in the case of integration the UniFi Miner with monitoring system looks reasonable to use an another UniFi user account. Additional protection can give specifying the account name and password directly in the script through the variables _unifiuser_ and _unifipass_ - in this case they
 will not be transmitted through the network.
 
 ##### -p [ _stat_ ]
@@ -201,21 +186,18 @@ The password of the account used to access the controller's API.
 
 See notes to option **-u**
 
-##### -v [ _v4_ ]
+##### -v [ _v5_ ]
 
-The controller version: _v2_, _v3_, _v4._
+The controller version: _v2_, _v3_, _v4._, _v5_
 
 For successful processing of the query Miner must use the correct methods to obtain data from the UniFi controller. 
-This is achieved by specifying the right version of the controller with which to work. 
-However, if you do not plan to use UniFi Miner with controllers of different versions, much easier to define the _unifiversion_ variable in the Perl-script code. The value _v4_ can be used as well for UniFi v5 controller due to the proximity of their API.
+This is achieved by specifying the right version of the controller with which to work. However, if you do not plan to use UniFi Miner with controllers of different versions, much easier to define the _unifiversion_ variable in the Perl-script code.
 
 ##### -d [ _0_ ]
 
 Debug Level: _0..3_.
 
-In a process of any program using may occurs cases when programm does not start or gives incorrect results, but why it do - is unclear. 
-If this happened with UniFi Miner, then determine the cause of strange behavior can help debug mode in which to console print a report of internal procedures progress and the values of important variables.
-A verbosity of a report is determined by the debug level: 0 - no, 3 - the most detailed. Maximal verbosity is also useful for those users who want to know what the objects and UniFi devices metric they can control.
+In a process of any program using may occurs cases when programm does not start or gives incorrect results, but why it do - is unclear. If this happened with UniFi Miner, then determine the cause of strange behavior can help debug mode in which to console print a report of internal procedures progress and the values of important variables. A verbosity of a report is determined by the debug level: 0 - no, 3 - the most detailed. Maximal verbosity is also useful for those users who want to know what the objects and UniFi devices metric they can control.
 
 ##### -n []
 
@@ -232,13 +214,9 @@ But keep in mind that thoughtless use of this option will lead to disguise the r
 
 Maximum age of cache data.
 
-Miner uses caching JSON-data, which received from the UniFi controller. It allowing to speed up of user requests processing in a several times. 
-Also it makes available a certain synchronization of key values which transmitted to Zabbix-server (the problem is described into **-a** option notes). 
-This feature allows you to get right complex graphics and consistent reports.
+Miner uses caching JSON-data, which received from the UniFi controller. It allowing to speed up of user requests processing in a several times. Also it makes available a certain synchronization of key values which transmitted to Zabbix-server (the problem is described into **-a** option notes). This feature allows you to get right complex graphics and consistent reports.
 
-Each started instance of the Miner checks the "age" of cached data and replace outdated JSON by slow HTTPS query to controller's API. 
-The parameter value eqial _0_ disables all procedures related to caching, and data are collected directly from the controller. 
-In my opinion - the "age" shall not be less than the minimum time of updating data in the controller's web-interface and the minimum time of the data elements survey maked by the monitoring system.
+Each started instance of the Miner checks the "age" of cached data and replace outdated JSON by slow HTTPS query to controller's API. The parameter value eqial _0_ disables all procedures related to caching, and data are collected directly from the controller. In my opinion - the "age" shall not be less than the minimum time of updating data in the controller's web-interface and the minimum time of the data elements survey maked by the monitoring system.
 
 This parameter can be set directly in the Perl-script code in _cachemaxage_ variable.
 
@@ -267,16 +245,12 @@ Examples of filters using can be seen in the section "Tool using".
 It is important to know that the UniFi controller uses JSON for data exchange with external programs. This will help to understand the principle of making queries with UniFi Miner.
 
 The basic store structure for information about the devices connected to the UniFi controller is an array of JSON objects. 
-It containing the keys reflecting any metrics or setting of devices (e.g. access point, switch, etc.) or internal entity (e.g., website, wireless network, etc). 
-Addressing specific object is carried by JSON key __id_.
+It containing the keys reflecting any metrics or setting of devices (e.g. access point, switch, etc.) or internal entity (e.g., website, wireless network, etc). Addressing specific object is carried by JSON key __id_.
 
-At your request UniFi Miner will apply a batch operation or action to all metric values associated with a key specified by the **-k**.
-The metric values are taken from the list of objects with type specified via **-o** (or the default type) within the specified site (**-s**). 
-In that case, if you specify the ID or MAC (**-i** or **-m**), the action is performed on one object. When performing _discovery_ group operations **-k** option is ignored.
+At your request UniFi Miner will apply a batch operation or action to all metric values associated with a key specified by the **-k**. The metric values are taken from the list of objects with type specified via **-o** (or the default type) within the specified site (**-s**). In that case, if you specify the ID or MAC (**-i** or **-m**), the action is performed on one object. When performing _discovery_ group operations **-k** option is ignored.
 
 The result of this scenario is the value of metric or group operations or Zabbix's LLD-JSON or an empty string (_null_). 
-_Null_ is returned if specified key is incorrect or an associated JSON key in the object is not exist (for example, physical device is switched off). 
-However, some of existing and valid JSON keys can have a _null_ value (see option **-n**).
+_Null_ is returned if specified key is incorrect or an associated JSON key in the object is not exist (for example, physical device is switched off). However, some of existing and valid JSON keys can have a _null_ value (see option **-n**).
 
 ## Examples of using UniFi Miner
 
@@ -395,8 +369,7 @@ Zabbix uses several ways to interact with the user programs:
 - With the [external checks](https://www.zabbix.com/documentation/2.2/en/manual/config/items/itemtypes/external);
 - Using the data item's key [system.run](https://www.zabbix.com/documentation/2.2/en/manual/config/items/itemtypes/zabbix_agent).
 
-I see the easiest and safest way of interaction with the expansion functionality of Zabbix agent that installed on the server, where UniFi controller hosted.
-In this case, you must include into a Zabbix-agent's configuration file or write to separate file and connecting it with _Inclide=_ directive the following:
+I see the easiest and safest way of interaction with the expansion functionality of Zabbix agent that installed on the server, where UniFi controller hosted. In this case, you must include into a Zabbix-agent's configuration file or write to separate file and connecting it with _Inclide=_ directive the following:
 
     # (1) To run UniFi Miner in compatibility mode for the UniFi Proxy template using
     UserParameter=unifi.proxy[*],/usr/local/bin/zabbix/unifi_miner.pl -a "$1" -o "$2" -s "$3" -k "$4" -i "$5" -n "$6" -c "$7"
@@ -450,7 +423,7 @@ Possible reason: LWP module is not supported option 'SSL_verify_mode' and use SS
 Fix: uncomment following lines in the beginning of the UniFi Miner code:
 
     #use IO::Socket::SSL;
-    #IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'tlsv1', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));
+    #IO::Socket::SSL::set_default_context(new IO::Socket::SSL::SSL_Context(SSL_version => 'TLSv12', SSL_verify_mode => Net::SSLeay::VERIFY_NONE()));
 
 #### Problems that appear with PPerl using
 Symptom: after replacing _perl_ shebang to _pperl_ in the UniFi Miner code, script does not run correctly, in the console output found an errors like 'Cannot open lock file'.
