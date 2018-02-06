@@ -148,7 +148,8 @@ The group operation or action performed on the JSON-keys in the case that the li
 - _pcount_ - calulation the percent оf the selected by filter JSON-keys of their total number;
 - _psum_ - calulation the percent of the sum оf the selected by filter JSON-keys of their total sum;
 - _amean_ - calulation the arithmetic mean of the sum selected JSON-keys;
-- _median_ - calulation the median value of the selected JSON-keys.
+- _median_ - calulation the median value of the selected JSON-keys;
+- _raw_ - return the fragment of the processed JSON tree, which selected by filter. The filter expression must be finished with a * virtual key.
 
 There is no doubt that some group operations duplicates the functionality of the monitoring system, but there are situations in which the calculation on the UniFi Miner side preferably used. 
 For example, delivery metrics values to Zabbix, generally not synchronized in a time. Metric _num_sta_ (number of clients) from one UAP to the moment of obtaining the metric's value of the second or third UAP may vary quite significantly. 
@@ -234,6 +235,7 @@ The filter expression must be written as "JSON-key**condition**value." The condi
 - = - equality;
 - <> - inequality (applies to version 1.1.0 and up);
 - <,>, <=,> = - Less, greater, less or equal, greater or equal (applies to version 1.3.0 and higher).
+- _=\~, !\~_ - found or not found with Regular Expression (applies to version 1.3.6 and higher). Filter value will be used in _m/*value*/s_ operator;
 
 **Attention!** Whitespaces on the left and the right of condition sign to be regarded as part of the JSON-key and value, respectively.
 
@@ -342,9 +344,13 @@ Percentage of ever users connect using Apple's or Samsung's devices
 
     ./unifi_miner.pl -a pcount -o alluser -s zc6h0sgv -k "[oui=Apple|oui=SamsungE]"
 
-The average noise level for active clients registered in the access point with the specified MAC-address
+The average noise level for active clients registered on the access point with the specified MAC-address
 
     ./unifi_miner.pl -a amean -o user -s zc6h0sgv -k "[ap_mac=00:27:22:d8:33:23].noise"
+
+Number of clients registred, зарегистрированных on access points with the MAC-addresses contained "16:5c" и "73:13" substrings
+
+    ./unifi_miner.pl -a count -o uap -s default -k "[mac=~16:5c|mac=~73:13].num_sta"
 
 UniFI Controller software Version
 
@@ -353,6 +359,10 @@ UniFI Controller software Version
 WLAN module status displayed on the dashboard page of UniFi controller's web interface
 
     ./unifi_miner.pl -a get -o health -s zc6h0sgv -k "[subsystem=wlan].status"
+
+JSON, which will be fetched from UniFi controller when _site_ object is processed
+
+    ./unifi_miner.pl -a raw -o site -s default -k "*"
 
 LLD-JSON for VOIP-devices registered on the controller
 
