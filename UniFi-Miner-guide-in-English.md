@@ -34,11 +34,11 @@ The number of clients served by the access points (UAP)
 
 Traffic on the wireless network 
 
-![Zabbix: wireless traffic](http://community.ubnt.com/t5/image/serverpage/image-id/53220i560F367ED5A3F002/image-size/original)
+![Zabbix: wireless traffic](https://img.community.ui.com/e77102fc-033a-4e4f-8823-9cb6f47a26b3/comments/73f2abb7-e482-4483-a234-d36a021d5511/74e1ab61-8e7e-42a2-90e5-0033362f08d6)
 
 The number of wireless access points within the site of a particular condition 
 
-![Zabbix: UAPs number](http://community.ubnt.com/t5/image/serverpage/image-id/53221i96063A4C5769E904/image-size/original)
+![Zabbix: UAPs number](https://img.community.ui.com/e77102fc-033a-4e4f-8823-9cb6f47a26b3/comments/73f2abb7-e482-4483-a234-d36a021d5511/b8a81c88-61cf-4518-928a-b889e2efbd53)
 
 ## System requirements
 
@@ -71,8 +71,7 @@ Almost any launch of UniFi Miner, you will use some command line options. Note t
 
 Thus, the format of the command line interface is: 
 
-    unifi_miner.pl [-a action] [-o object] [-s sitename] [-k key] [-i id | -m mac] [-c sec] [-l unifi_location] [-u unifi_username] [-p unifi_password] [-v controller_ver] [-d debug_level] [-n null_replacer]
-
+`unifi_miner.pl [-o object_type] [-i {id | mac} | -m mac] [-k key] [-a action] [-l unifi_location] [-s sitename] [-u unifi_username] [-p unifi_password] [-v unifi_controller_version] [-d debug_level] [-j stringify_method] [-n null_replacer] [-c cachemaxage_sec]`
 where:
 
 ##### -o [ _wlan_ ]
@@ -199,6 +198,16 @@ This is achieved by specifying the right version of the controller with which to
 Debug Level: _0..3_.
 
 In a process of any program using may occurs cases when programm does not start or gives incorrect results, but why it do - is unclear. If this happened with UniFi Miner, then determine the cause of strange behavior can help debug mode in which to console print a report of internal procedures progress and the values of important variables. A verbosity of a report is determined by the debug level: 0 - no, 3 - the most detailed. Maximal verbosity is also useful for those users who want to know what the objects and UniFi devices metric they can control.
+
+##### -j [pretty]
+JSON object's transormation method.
+
+The result of some Miner's operations is a JSON object, which is converted to a text format before output. Starting with the release of v1.3.8, UniFi Miner supports the following methods:
+
+- _inline_ - the text is send as single line with 65Kb's limit, which at the same time is the maximum size of the Zabbix's incoming text fragment (line), finished with the LF symbol (EOL, '\ n');
+- _pretty_ is a formatted text with indents, alignment and consisting of more than one line. This allows you to bypass the restriction inherent in the _inline_ method, and send to Zabbix data that exceeds 65k.
+
+In earlier releases, only the _inline_ method was actually used.
 
 ##### -n []
 
