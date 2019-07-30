@@ -30,15 +30,11 @@ The practical result of the interaction of UniFi Miner and Zabbix is ​​a gra
 
 The number of clients served by the access points (UAP) 
 
-![Zabbix: connected clients](http://community.ubnt.com/t5/image/serverpage/image-id/53219iB1CA79D24EFB2BEB/image-size/original)
+![Zabbix: connected clients](https://img.community.ui.com/e77102fc-033a-4e4f-8823-9cb6f47a26b3/comments/73f2abb7-e482-4483-a234-d36a021d5511/b8a81c88-61cf-4518-928a-b889e2efbd53)
 
 Traffic on the wireless network 
 
 ![Zabbix: wireless traffic](https://img.community.ui.com/e77102fc-033a-4e4f-8823-9cb6f47a26b3/comments/73f2abb7-e482-4483-a234-d36a021d5511/74e1ab61-8e7e-42a2-90e5-0033362f08d6)
-
-The number of wireless access points within the site of a particular condition 
-
-![Zabbix: UAPs number](https://img.community.ui.com/e77102fc-033a-4e4f-8823-9cb6f47a26b3/comments/73f2abb7-e482-4483-a234-d36a021d5511/b8a81c88-61cf-4518-928a-b889e2efbd53)
 
 ## System requirements
 
