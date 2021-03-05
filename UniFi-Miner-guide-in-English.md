@@ -48,7 +48,7 @@ Just as Perl is a cross-platform programming language, the UniFi Miner, theoreti
 Installation of UniFi Miner is not so complex. To done with it, you must:
 
 1. Get the software from the site GitHub: `git clone https://github.com/zbx-sadman/unifi_miner`;
-2. Install necessary Perl modules. You can use Perl tools - `cpan JSON JSON::XS LWP IO::Socket::SSL Data::Dumper Time::HiRes`, or the package manager of your operating system - `aptitude install libjson-perl libjson-xs-perl libwww-perl libio-socket-ssl-perl libdata-dumper-simple-perl libtime-hires-perl`;
+2. Install necessary Perl modules. You can use Perl tools - `cpan JSON JSON::XS LWP LWP::Protocol::https IO::Socket::SSL Data::Dumper Time::HiRes`, or the package manager of your operating system - `aptitude install libjson-perl libjson-xs-perl libwww-perl liblwp-protocol-https-perl libio-socket-ssl-perl libdata-dumper-simple-perl libtime-hires-perl`;
 3. Make Perl-script executable: `chmod 0755 unifi_miner/unifi_miner.pl`
 
 At this stage, UniFi Miner is ready to work, but it is worth spending a little more time and make some changes in the Perl-script to setting up for your operating system and the UniFi controller. Most of the parameters needed to obtain correct results, can be defined via command line options that will be described in detail below. However, some important settings can be maded only by editing of the source code. Be very careful when carrying out this operation - do not remove the quotation marks, commas and other characters that you may not seem very nice and unnecessary. If you understand what is written in the comments to code - do not hesitate to read them.
